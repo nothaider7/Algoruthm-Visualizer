@@ -361,30 +361,96 @@ pre,.gcode{overflow-x:auto;-webkit-overflow-scrolling:touch}
   .wrap{max-width:1500px}
 }
 
-/* ===== مصوّر الرسوم: BFS / DFS / A* ===== */
+/* ===== المخطط البياني (Graph Visualization) ===== */
 #graphguide{display:grid;gap:30px;margin-top:22px;min-width:0}
 #graphguide[hidden]{display:none!important}
-.gr-grid{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:2px;direction:ltr;max-width:640px;margin-inline:auto;user-select:none;-webkit-user-select:none}
-.gr-cell{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:4px;background:var(--surface2);font:600 clamp(8px,2.2vw,13px)/1 var(--f-mono);color:var(--text,inherit);cursor:pointer;transition:background .12s}
-.gr-cell.wall{background:#52626f;cursor:pointer}
-.gr-cell.closed{background:#9db8cc;color:#10222f}
-.gr-cell.open{background:#f2c14e;color:#3a2b00}
-.gr-cell.nb{box-shadow:inset 0 0 0 2px #e4572e}
-.gr-cell.path{background:#3fae6a;color:#fff}
-.gr-cell.cur{background:#e4572e;color:#fff;box-shadow:0 0 0 2px var(--surface),0 0 0 4px #e4572e}
-.gr-cell.start{background:var(--accent);color:#fff}
-.gr-cell.goal{background:#7b3fe4;color:#fff}
-.gr-leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.84rem;margin:10px 0}
-.gr-leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-inline-end:6px;vertical-align:-1px}
-.gr-stats{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
-.gr-stats span{padding:6px 12px;border-radius:999px;background:var(--surface2);font-size:.88rem}
+.gv-stage{display:grid;grid-template-columns:fit-content(66%) minmax(0,1fr);gap:20px;align-items:start;margin-top:10px}
+.gv-view,.gv-side{min-width:0;max-width:100%}
+.gv-side>*:first-child{margin-top:0}
+.gv-gwrap{--gcell:26px;overflow:auto;width:fit-content;max-width:100%;max-height:min(76vh,680px);border:1px solid var(--line);border-radius:10px;background:var(--surface2);padding:8px;overscroll-behavior:contain}
+.gr-grid{display:grid;gap:2px;width:max-content;margin:0 auto;direction:ltr;user-select:none;-webkit-user-select:none;touch-action:pan-x pan-y}
+.gr-cell{width:var(--gcell);height:var(--gcell);display:flex;align-items:center;justify-content:center;border-radius:4px;background:var(--surface);font:600 10px/1 var(--f-mono);color:var(--ink);cursor:pointer}
+.gr-cell.wall{background:var(--muted)}
+.gr-cell.open{background:var(--st-cmp);color:#1c1400}
+.gr-cell.closed{background:var(--st-base);color:#fff}
+.gr-cell.openb{background:color-mix(in srgb,var(--st-pivot) 55%,var(--surface));color:#fff}
+.gr-cell.closedb{background:var(--st-pivot);color:#fff}
+.gr-cell.path{background:var(--st-found);color:#fff}
+.gr-cell.forg{background:var(--st-dim);color:var(--muted)}
+.gr-cell.cur{background:var(--st-swap);color:#fff;box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--st-swap)}
+.gr-cell.start{background:var(--accent);color:var(--accent-ink);font-size:13px}
+.gr-cell.goal{background:var(--ink);color:var(--surface);font-size:13px}
+.gv-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.gv-tip{min-height:1.4em;margin:2px 0 8px;font-size:.88rem;color:var(--st-swap)}
+.gv-stats{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.gv-chip{padding:6px 12px;border-radius:999px;background:var(--surface2);font-size:.86rem}
+.gv-chip b{font-weight:600}
+.gv-params{display:flex;flex-wrap:wrap;gap:12px;margin:8px 0}
+.gv-par{display:grid;gap:4px;font-size:.88rem;font-weight:600}
+.gv-par input{min-height:44px;width:120px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:600 15px var(--f-mono);direction:ltr}
+.gv-sliders{margin:12px 0}
+.gv-msg{min-height:3.2em;padding:10px 14px;border-radius:10px;border:1px solid var(--line);margin-top:8px;line-height:1.8}
+.gv-msg.ok{border-color:var(--st-found)}.gv-msg.bad{border-color:var(--st-swap)}
+.gr-leg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.84rem;margin:10px 0}
+.gr-leg span{display:inline-flex;align-items:center}
+.gr-leg i{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:4px;margin-inline-end:6px;flex:none;font:700 .66rem var(--f-mono);font-style:normal;color:#fff}
 .gr-front{display:flex;flex-wrap:wrap;gap:4px;direction:ltr;min-height:30px;margin:6px 0}
 .gr-front code{padding:2px 7px;border-radius:6px;background:var(--surface2);font:500 .8rem var(--f-mono)}
-.gr-code{direction:ltr;text-align:left;background:var(--surface2);border-radius:10px;padding:8px 0;overflow-x:auto;font:500 .85rem/1.65 var(--f-mono)}
-.gr-code div{padding:0 14px;white-space:pre}
-.gr-code div.on{background:rgba(228,87,46,.22);box-shadow:inset 3px 0 0 #e4572e}
 .gr-ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
-.gr-msg{min-height:3.2em;padding:10px 14px;border-radius:10px;border:1px solid var(--line);margin-top:8px}
+.lg-s{background:var(--accent);color:var(--accent-ink)!important}.lg-g{background:var(--ink);color:var(--surface)!important}.lg-open{background:var(--st-cmp)}.lg-closed{background:var(--st-base)}.lg-cur{background:var(--st-swap)}.lg-path{background:var(--st-found)}.lg-wall{background:var(--muted)}.lg-openb{background:color-mix(in srgb,var(--st-pivot) 55%,var(--surface))}.lg-closedb{background:var(--st-pivot)}.lg-forg{background:var(--st-dim)}.lg-max{background:var(--st-found)}.lg-min{background:var(--st-swap)}.lg-ch{background:var(--st-pivot)}.lg-pv{background:var(--st-found);border-radius:0!important;height:4px!important;margin-block:4px}.lg-pr{background:var(--st-dim)}
+@media (max-width:900px){.gv-stage{grid-template-columns:minmax(0,1fr)}.gv-gwrap,.gv-ls,.gv-adv{margin-inline:auto}}
+/* التصنيفات الأربعة */
+.gv-cath{margin:20px 0 8px}
+.gv-cats{display:grid;gap:12px}
+.gv-cat{border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden}
+.gv-head{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:12px 16px;border:0;background:var(--surface2);color:var(--ink);font:inherit;cursor:pointer;text-align:start}
+.gv-head:hover{background:var(--line)}
+.gv-head:focus-visible,.gv-algo:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+.gv-title{display:grid;flex:1;min-width:0}
+.gv-title strong{font:600 1.08rem var(--f-display)}
+.gv-title small{color:var(--muted);direction:ltr;text-align:start}
+.gv-count{min-width:28px;padding:2px 8px;border-radius:999px;background:var(--surface);border:1px solid var(--line);text-align:center;font:600 .85rem var(--f-mono)}
+.gv-head svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;transition:transform .15s ease}
+.gv-head[aria-expanded="true"] svg{transform:rotate(180deg)}
+.gv-panel{display:flex;flex-wrap:wrap;gap:8px;padding:14px;border-top:1px solid var(--line)}
+.gv-panel[hidden]{display:none}
+.gv-algo{min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;cursor:pointer}
+.gv-algo:hover{background:var(--surface2)}
+.gv-algo[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+/* الكود */
+.gv-code{direction:ltr;text-align:left;background:var(--code-bg);border-radius:10px;padding:8px 0;overflow-x:auto;font:500 .85rem/1.65 var(--f-mono);margin-top:10px}
+.gv-ln{padding:0 14px;white-space:pre}
+.gv-ln.on{background:var(--hl);box-shadow:inset 3px 0 0 var(--accent)}
+/* البحث المحلي */
+.gv-ls{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start;justify-content:center;padding:8px;width:fit-content;max-width:100%}
+.ls-board{--qc:clamp(26px,calc((100vw - 110px)/8),40px);display:grid;grid-template-columns:repeat(8,var(--qc));border:2px solid var(--line);direction:ltr;max-width:100%}
+.ls-cell{width:var(--qc);height:var(--qc);display:grid;place-items:center;font-size:calc(var(--qc)*.65);line-height:1;background:var(--surface);color:var(--ink)}
+.ls-cell.dk{background:var(--surface2)}
+.ls-cell.q{color:var(--st-found)}.ls-cell.bad{color:var(--st-swap)}
+.ls-list{flex:1 1 260px;min-width:0;display:grid;gap:6px}
+.ls-row{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);font-size:.88rem;direction:ltr}
+.ls-s{font-family:var(--f-mono);letter-spacing:.06em}.ls-f{color:var(--muted);margin-inline-start:auto}
+.hc-wrap{flex:1 1 100%;min-width:min(100%,640px);display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;direction:ltr}.hc-wrap:empty{display:none}
+.hc-card{border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:8px 10px}.hc-card h4{margin:0 0 4px;font-size:.85rem;font-weight:600;color:var(--muted);direction:rtl;text-align:start}
+.hc-wrap{order:-1}.ls-bsvg{flex:0 0 auto;width:min(100%,340px);direction:ltr}.ls-bsvg svg{width:100%;height:auto;display:block}.ls-bsvg text{font-size:10px;fill:var(--muted);font-family:var(--f-mono)}.ls-bsvg text.bd-cap{font-size:11px;fill:var(--ink)}
+.hc-card svg{width:100%;height:auto;display:block}.hc-card text{font-size:10px;fill:var(--muted);font-family:var(--f-mono)}.hc-card text.hc-b{fill:var(--ink);font-weight:700}
+/* البحث التنافسي */
+.gv-adv{overflow:auto;width:fit-content;max-width:100%;max-height:min(58vh,440px);border:1px solid var(--line);border-radius:10px;background:var(--surface2);padding:8px;direction:ltr}
+.adv-svg{display:block;margin:0 auto}
+.adv-svg .ed{stroke:var(--muted);stroke-width:1.5}
+.adv-svg .ed.pr{stroke-dasharray:4 4;opacity:.45}
+.adv-svg .ed.pv{stroke:var(--st-found);stroke-width:4}
+.adv-svg .nd>*:not(text){fill:var(--surface);stroke-width:2.5}
+.adv-svg .nd-max>*:not(text){stroke:var(--st-found)}.adv-svg .nd-min>*:not(text){stroke:var(--st-swap)}.adv-svg .nd-chance>*:not(text){stroke:var(--st-pivot)}.adv-svg .nd-leaf>*:not(text){stroke:var(--st-base)}
+.adv-svg .nd.a1>*:not(text){fill:var(--st-cmp)}
+.adv-svg .nd.a2>*:not(text){fill:var(--surface2)}
+.adv-svg .nd.a3{opacity:.3}
+.adv-svg .nd.cur>*:not(text){stroke-width:4.5}
+.adv-svg .nd.pv>*:not(text){stroke-width:4.5;fill:color-mix(in srgb,var(--st-found) 22%,var(--surface))}
+.adv-svg .tv{font:600 12px var(--f-mono);fill:var(--ink)}
+.adv-svg .tab{font:500 9px var(--f-mono);fill:var(--muted)}
+.adv-svg .pl{font:600 10px var(--f-mono);fill:var(--st-pivot)}
+.adv-svg .cut{font-size:15px;fill:var(--st-swap)}
 
 /* ===== نافذة شرح الكود سطراً بسطر ===== */
 .explain-btn{margin-top:10px}
@@ -409,6 +475,46 @@ pre,.gcode{overflow-x:auto;-webkit-overflow-scrolling:touch}
   .xl{grid-template-columns:34px minmax(0,1fr) minmax(0,1.15fr);align-items:start}
   .xl .no{grid-row:auto}
 }
+
+/* ===== محرّر مصفوفة مثال Quick Sort ===== */
+.pedit{display:grid;gap:8px;margin-bottom:14px}
+.pedit label{font-weight:600;font-size:.92rem}
+.pedit-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pedit-row input{flex:1 1 240px;min-width:0;max-width:460px;min-height:44px;padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:600 15px var(--f-mono);direction:ltr;text-align:left}
+.pedit-row input[aria-invalid="true"]{border-color:#e4572e;box-shadow:0 0 0 2px rgba(228,87,46,.25)}
+.perr{margin:0;min-height:1.4em;color:#e4572e;font-size:.9rem}
+.pcells.dense .gcell{min-height:40px;font-size:13px}
+
+/* ===== شرح الكود التفاعلي مع مصفوفة المستخدم ===== */
+.xlive{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--surface2);display:grid;gap:12px;margin:6px 0 4px}
+.xlive h3{margin:0}
+.xform{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}
+.xform label{display:grid;gap:4px;font-size:.85rem;font-weight:600;flex:1 1 220px;min-width:0}
+.xform label.sm{flex:0 1 120px}
+.xform input{min-height:44px;padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:600 15px var(--f-mono);direction:ltr;text-align:left;min-width:0;width:100%}
+.xform input[aria-invalid="true"]{border-color:#e4572e}
+.xerr{margin:0;color:#e4572e;font-size:.9rem;min-height:1.3em}
+.xcells{display:flex;flex-wrap:wrap;gap:6px;direction:ltr}
+.xc1{display:grid;gap:2px;justify-items:center;min-width:44px}
+.xcell{min-width:44px;min-height:44px;display:grid;place-items:center;padding:0 6px;border:3px solid var(--line);border-radius:8px;background:var(--surface);font:600 15px var(--f-mono)}
+.xcell.cmp{border-color:#e0a800}.xcell.sw{border-color:#e4572e}.xcell.dn{border-color:#3fae6a}.xcell.pv{border-color:#7b3fe4}.xcell.fd{border-color:#3fae6a;background:rgba(63,174,106,.25)}.xcell.dim{opacity:.4}
+.xidx{font:500 .72rem var(--f-mono);color:var(--muted)}
+.xlab{font:600 .72rem var(--f-mono);color:#7b3fe4;min-height:1em}
+.xvars{display:flex;flex-wrap:wrap;gap:6px;direction:ltr}
+.xvars span{padding:3px 10px;border-radius:999px;background:var(--surface);border:1px solid var(--line);font:500 .82rem var(--f-mono)}
+.xout{direction:ltr;text-align:left;white-space:pre-wrap;font:500 .88rem/1.7 var(--f-mono);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:0}
+.xbar{position:sticky;bottom:0;background:var(--surface);border-top:1px solid var(--line);margin:16px -18px -22px;padding:10px 18px;display:grid;gap:8px;z-index:2;border-radius:0 0 14px 14px}
+.xbar .xmsg{min-height:2.6em;line-height:1.8;margin:0}
+.xbar .xctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.xbar .xcnt{padding:6px 14px;border-radius:999px;background:var(--surface2);font:600 .88rem var(--f-mono)}
+.xl.cur{background:rgba(228,87,46,.14);box-shadow:inset 3px 0 0 #e4572e}
+.xl.cur .xc{outline:2px solid #e4572e}
+
+@media (max-width:600px){.xh .sub{display:none}.xh h2{font-size:1.05rem}.xh{padding-bottom:8px}.xp{padding:14px 14px 18px}.xbar{margin:14px -14px -18px;padding:10px 14px}}
+
+.ctr-base td{color:var(--muted)}
+#cBody td.c-call{direction:ltr;text-align:left;font-family:var(--f-mono);white-space:nowrap}
+#cBody td.c-arr{direction:ltr;text-align:left;font-family:var(--f-mono);white-space:nowrap}
 </style>
 
 <div class="wrap">
@@ -561,8 +667,17 @@ pre,.gcode{overflow-x:auto;-webkit-overflow-scrolling:touch}
 
     <section class="g-sec" aria-labelledby="g4">
       <h2 id="g4">مثال: التقسيم حول المحور</h2>
-      <p class="lead" data-k="g4lead">المصفوفة <b class="en">{20, 2, 9, 7, 12, 15, 1, 6, 8}</b> والمحور هو آخر عنصر (8). اضغط «التالي» لتتابع كل مقارنة وكيف يتحرك المؤشران <b class="en">j</b> و <b class="en">i</b>.</p>
+      <p class="lead" id="pLead"></p>
       <div class="card g-card">
+        <form class="pedit" id="pForm" novalidate>
+          <label for="pInput" id="pInLbl"></label>
+          <div class="pedit-row">
+            <input id="pInput" type="text" inputmode="numeric" autocomplete="off" dir="ltr" spellcheck="false" aria-describedby="pErr">
+            <button class="btn primary" type="submit" id="pApply"></button>
+            <button class="btn" type="button" id="pDef"></button>
+          </div>
+          <p class="perr" id="pErr" role="alert" aria-live="assertive"></p>
+        </form>
         <div class="pcells" id="pcells" aria-label="عناصر المصفوفة"></div>
         <ul class="g-legend" aria-label="دليل الألوان">
           <li><i style="border-color:var(--st-cmp)"></i>العنصر الذي يُقارن (j)</li>
@@ -603,6 +718,20 @@ pre,.gcode{overflow-x:auto;-webkit-overflow-scrolling:touch}
         </div>
         <div class="tree" id="tree"></div>
         <p class="pmsg" id="tMsg" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section class="g-sec" aria-labelledby="g5b">
+      <h2 id="g5b"></h2>
+      <p class="lead" id="cLead"></p>
+      <div class="card g-card">
+        <p class="pmsg" id="cSum"></p>
+        <div class="trace" tabindex="0" id="cWrap">
+          <table>
+            <thead><tr id="cHead"></tr></thead>
+            <tbody id="cBody"></tbody>
+          </table>
+        </div>
       </div>
     </section>
 
@@ -709,18 +838,32 @@ static void bubbleSort(int[] a) {           //@start
 }
 `,
 cpp:`
-void bubbleSort(vector<int>& a) {           //@start
-    int n = a.size();
-    for (int i = 0; i < n - 1; i++) {       //@outer
-        bool swapped = false;
-        for (int j = 0; j < n - 1 - i; j++) {   //@inner
-            if (a[j] > a[j + 1]) {          //@cmp
-                swap(a[j], a[j + 1]);       //@swap
-                swapped = true;
+#include <iostream>
+using namespace std;
+void bubble(int arr[], int size) {                      //@start
+    for (int step = 0; step < size - 1; step++) {       //@outer
+        for (int i = 0; i < size - step - 1; i++) {     //@inner
+            if (arr[i] > arr[i + 1]) {                  //@cmp
+                int temp = arr[i];                      //@swap
+                arr[i] = arr[i + 1];                    //@swap
+                arr[i + 1] = temp;                      //@swap
             }
         }
-        if (!swapped) break;                //@early
     }
+}
+
+void print(int arr[], int size) {
+    for (int i = 0; i < size; ++i) {
+        cout << arr[i] << "\\n";
+    }
+}
+
+int main() {
+    int data[] = {8, -7, 6, 99, -66};
+    int size = sizeof(data) / sizeof(data[0]);
+    bubble(data, size);
+    print(data, size);
+    return 0;
 }
 `},
   run:function(arr){
@@ -2366,6 +2509,7 @@ function renderCode(){
     const d=h('div','ln');d.appendChild(h('span','no',String(i+1)));d.appendChild(h('span','tx',l.t||' '));
     box.appendChild(d);codeNodes.push(d);
   });
+  window.__curAlgo=A().id;
   if(window.__syncExplain)window.__syncExplain(A().id);
 }
 function markLine(){
@@ -2423,6 +2567,7 @@ function rebuildAll(){
   algos.forEach(function(a){if(!bad&&a.validate)bad=a.validate(arr);});
   if(bad)showErr(bad,'nums');else if(errRaw&&errRaw===lastValidation)clearErr();
   lastValidation=bad;
+  window.__curData={id:A().id,arr:arr.slice(),target:S.target,bad:bad};
   pa.load(A(),arr,S.target,bad);
   if(S.cmp)pb.load(B(),arr,S.target,bad);
   buildTraceHead();
@@ -2477,12 +2622,10 @@ function renderNav(){
     g.appendChild(l);nav.appendChild(g);
   });
   {const gg=h('div','group');gg.appendChild(h('p','glabel',I18N.L('الرسوم البيانية','Graphs')));
-    const lg=h('div','glist');
-    [['bfs','البحث بالعرض','Breadth-First Search','BFS'],['dfs','البحث بالعمق','Depth-First Search','DFS'],['astar','البحث A*','A* Search','A*']].forEach(function(a){
-      const b=h('button','algo-btn');b.type='button';b.dataset.id='graph-'+a[0];
-      b.appendChild(h('span','',I18N.L(a[1],a[2])));
-      if(I18N.lang()==='ar'){const en=h('bdi','en',a[3]);en.setAttribute('dir','ltr');b.appendChild(en);}
-      b.addEventListener('click',function(){location.hash='graph-'+a[0];});lg.appendChild(b);});
+    const lg=h('div','glist'),b=h('button','algo-btn');b.type='button';b.dataset.id='graph';
+    b.appendChild(h('span','',I18N.L('المخطط البياني','Graph Visualization')));
+    if(I18N.lang()==='ar'){const en=h('bdi','en','Graph Search');en.setAttribute('dir','ltr');b.appendChild(en);}
+    b.addEventListener('click',function(){location.hash='graph';});lg.appendChild(b);
     gg.appendChild(lg);nav.appendChild(gg);}
   {const ga=h('div','group');ga.appendChild(h('p','glabel',I18N.L('تحليل الخوارزميات','Analysis')));
     const la=h('div','glist'),fb=h('button','algo-btn');fb.type='button';fb.dataset.id='freq';
@@ -2610,6 +2753,14 @@ function apply(){
   rebuildAll();
 }
 $('#dataForm').addEventListener('submit',function(e){e.preventDefault();apply();});
+window.__applyData=function(numsTxt,tgtTxt){
+  const p=parseList(numsTxt);if(p.error)return p.error;
+  let tv=S.target;
+  if(A().cat==='search'){const q=parseOne(tgtTxt);if(q.error)return q.error;tv=q.v;}
+  clearErr();S.target=tv;setRaw(p.list);rebuildAll();
+  return (window.__curData&&window.__curData.bad)||'';
+};
+window.__getIdx=function(){return pa.idx;};
 $('#btnRandom').addEventListener('click',function(){
   clearErr();
   const sz=(BY[S.algoId]&&BY[S.algoId].pair)?2:parseInt($('#size').value,10);
@@ -2694,7 +2845,8 @@ const $=function(s){return document.querySelector(s);};
 function h(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;}
 const LG=function(){return I18N.lang()==='en';};
 const G=function(ar,en){return LG()?en:ar;};
-const EX=[20,2,9,7,12,15,1,6,8];
+const DEF=[20,2,9,7,12,15,1,6,8];
+let EX=DEF.slice();
 const fmt=function(a){return '{'+a.join(', ')+'}';};
 const shell=$('#shell'),guide=$('#guide');
 
@@ -2758,31 +2910,35 @@ function lomutoSteps(){
       const t=a[i];a[i]=a[j];a[j]=t;
       pair=[i,j];
     }
-    rows.push({j:j,v:v,cmp:(less?'< ':'> ')+p,action:action,i:i,arr:fmt(a)});
+    rows.push({j:j,v:v,cmp:(less?'< ':(v===p?'= ':'> '))+p,action:action,i:i,arr:fmt(a)});
     steps.push({a:a.slice(),i:i,j:j,pair:pair,rows:rows.slice(),pi:-1,
       msg:less
         ?['j = '+j+': العنصر '+v+' أصغر من المحور '+p+'، فنزيد i إلى '+i+' ونبدّل a[i] مع a[j].','j = '+j+': element '+v+' is smaller than the pivot '+p+', so we increase i to '+i+' and swap a[i] with a[j].']
-        :['j = '+j+': العنصر '+v+' أكبر من المحور '+p+'، فلا نفعل شيئاً.','j = '+j+': element '+v+' is larger than the pivot '+p+', so we do nothing.']});
+        :(v===p
+          ?['j = '+j+': العنصر '+v+' يساوي المحور '+p+' (ليس أصغر منه)، فلا نفعل شيئاً.','j = '+j+': element '+v+' equals the pivot '+p+' (not smaller), so we do nothing.']
+          :['j = '+j+': العنصر '+v+' أكبر من المحور '+p+'، فلا نفعل شيئاً.','j = '+j+': element '+v+' is larger than the pivot '+p+', so we do nothing.'])});
   }
   const pi=i+1;
   const t=a[pi];a[pi]=a[hi];a[hi]=t;
   steps.push({a:a.slice(),i:i,j:-1,pair:[pi,hi],pi:pi,final:true,rows:rows.slice(),
     msg:['بعد انتهاء الحلقة نضع المحور في مكانه: swap(arr[i + 1], arr[high]) أي swap(arr['+pi+'], arr['+hi+']).','After the loop we place the pivot in its final position: swap(arr[i + 1], arr[high]), that is swap(arr['+pi+'], arr['+hi+']).']});
+  const ge=a.slice(pi+1).indexOf(p)>=0;
   steps.push({a:a.slice(),i:i,j:-1,pi:pi,done:true,rows:rows.slice(),
     msg:['استقر المحور '+p+' في الفهرس pi = '+pi+'. كل ما على يساره أصغر منه، وكل ما على يمينه أكبر منه.','The pivot '+p+' settled at index pi = '+pi+'. Everything to its left is smaller and everything to its right is larger.'],
     result:[
       ['المصفوفة الناتجة: '+fmt(a),'Resulting array: '+fmt(a)],
       ['الجزء الأيسر (أصغر من المحور): '+fmt(a.slice(0,pi)),'Left part (smaller than the pivot): '+fmt(a.slice(0,pi))],
-      ['الجزء الأيمن (أكبر من المحور): '+fmt(a.slice(pi+1)),'Right part (larger than the pivot): '+fmt(a.slice(pi+1))],
+      ['الجزء الأيمن ('+(ge?'أكبر من المحور أو يساويه':'أكبر من المحور')+'): '+fmt(a.slice(pi+1)),'Right part ('+(ge?'larger than or equal to the pivot':'larger than the pivot')+'): '+fmt(a.slice(pi+1))],
       ['quickSort(arr, 0, '+(pi-1)+');  // الجهة اليسرى','quickSort(arr, 0, '+(pi-1)+');  // left side'],
       ['quickSort(arr, '+(pi+1)+', '+hi+');  // الجهة اليمنى','quickSort(arr, '+(pi+1)+', '+hi+');  // right side']
     ]});
   return steps;
 }
-const PS=lomutoSteps();let pk=0;
+let PS=lomutoSteps(),pk=0;
 function drawPartition(){
   const en=LG(),st=PS[pk],hi=EX.length-1;
   const box=$('#pcells');box.textContent='';
+  box.style.gridTemplateColumns='repeat('+st.a.length+',minmax(0,1fr))';box.classList.toggle('dense',st.a.length>9);
   st.a.forEach(function(v,idx){
     const col=h('div','pc');
     let cls='gcell';const tags=[];
@@ -2824,7 +2980,7 @@ $('#pTry').addEventListener('click',function(){
 
 /* ---- شجرة الاستدعاءات ---- */
 function buildLevels(){
-  let level=[{type:'arr',vals:EX.slice(),full:true}];
+  let level=[{type:'arr',vals:EX.slice(),full:true,lo:0}];
   const levels=[];
   while(level.length){
     levels.push(level);
@@ -2835,15 +2991,15 @@ function buildLevels(){
       for(let j=0;j<hi;j++){if(a[j]<p){i++;const t=a[i];a[i]=a[j];a[j]=t;}}
       const t2=a[i+1];a[i+1]=a[hi];a[hi]=t2;
       const pi=i+1,L=a.slice(0,pi),R=a.slice(pi+1);
-      if(L.length)next.push({type:'arr',vals:L,tag:'< '+p});
-      next.push({type:'pivot',vals:[p]});
-      if(R.length)next.push({type:'arr',vals:R,tag:'≥ '+p});
+      if(L.length)next.push({type:'arr',vals:L,tag:'< '+p,lo:n.lo});
+      next.push({type:'pivot',vals:[p],lo:n.lo+pi});
+      if(R.length)next.push({type:'arr',vals:R,tag:'≥ '+p,lo:n.lo+pi+1});
     });
     level=next;
   }
   return levels;
 }
-const LV=buildLevels();let shown=1;
+let LV=buildLevels(),shown=1;
 function drawTree(){
   const en=LG(),box=$('#tree');box.textContent='';
   for(let l=0;l<shown;l++){
@@ -2852,7 +3008,8 @@ function drawTree(){
     const row=h('div','trow');
     LV[l].forEach(function(n){
       const nd=h('div','tnode');
-      const cap=n.full?G('المصفوفة كاملة','Full array'):(n.type==='pivot'?G('محور مستقر','Settled pivot'):n.tag);
+      const rng='quickSort('+n.lo+', '+(n.lo+n.vals.length-1)+')';
+      const cap=n.type==='pivot'?G('محور مستقر','Settled pivot')+' · ['+n.lo+']':(n.full?G('المصفوفة كاملة','Full array')+' · '+rng:rng+' · '+n.tag);
       nd.appendChild(h('div','tcap',cap));
       const cells=h('div','tcells');
       n.vals.forEach(function(v,k){
@@ -2871,15 +3028,102 @@ function drawTree(){
   $('#tMsg').textContent=shown>=LV.length
     ?G('اكتمل التقسيم: كل العناصر استقرت في أماكنها والمصفوفة مرتّبة: ','Partitioning complete: every element is in its place and the array is sorted: ')+fmt(sorted)
     :(shown===1
-      ?G('هذه المصفوفة قبل أي تقسيم. آخر عنصر (8) هو محورها.','This is the array before any partitioning. The last element (8) is its pivot.')
+      ?G('هذه المصفوفة قبل أي تقسيم. آخر عنصر ('+EX[EX.length-1]+') هو محورها.','This is the array before any partitioning. The last element ('+EX[EX.length-1]+') is its pivot.')
       :G('المستوى '+(shown-1)+': كل جزء له محوره الخاص (بنفسجي)، وما استقر في مكانه صار أخضر.','Level '+(shown-1)+': each part has its own pivot (purple), and anything that settled in place turns green.'));
 }
 $('#tNext').addEventListener('click',function(){if(shown<LV.length){shown++;drawTree();}});
 $('#tReset').addEventListener('click',function(){shown=1;drawTree();});
 
+
+
+/* ---- جدول تتبع كل استدعاءات Quick Sort لمصفوفة المستخدم ---- */
+function callTrace(){
+  const a=EX.slice(),rows=[];let n=0;
+  (function qs(lo,hi,d){
+    const id=++n;
+    if(lo>=hi){rows.push({id:id,d:d,lo:lo,hi:hi,base:true,sub:a.slice(Math.max(lo,0),Math.max(hi+1,0))});return;}
+    const sub=a.slice(lo,hi+1),p=a[hi];let i=lo-1;
+    for(let j=lo;j<hi;j++){if(a[j]<p){i++;const t=a[i];a[i]=a[j];a[j]=t;}}
+    const t2=a[i+1];a[i+1]=a[hi];a[hi]=t2;const pi=i+1;
+    rows.push({id:id,d:d,lo:lo,hi:hi,sub:sub,p:p,pi:pi,after:a.slice()});
+    qs(lo,pi-1,d+1);qs(pi+1,hi,d+1);
+  })(0,a.length-1,0);
+  return rows;
+}
+function drawCalls(){
+  const en=LG(),rows=callTrace();
+  $('#g5b').textContent=G('جدول تتبع Quick Sort لمصفوفتك','Quick Sort trace table for your array');
+  $('#cLead').textContent=G('كل صف استدعاء لدالة quickSort بترتيب تنفيذها (الجهة اليسرى أولاً)، مع الجزء الذي تعمل عليه، والمحور، ومكانه النهائي، والمصفوفة بعد التقسيم. الإزاحة تدل على عمق الاستدعاء.','Each row is a call to quickSort in execution order (left side first), with the part it works on, the pivot, its final position and the array after partitioning. The indent shows the recursion depth.');
+  const hd=$('#cHead');hd.textContent='';
+  ['#',G('الاستدعاء','Call'),G('الجزء','Part'),G('المحور','Pivot'),'pi',G('المصفوفة بعد التقسيم','Array after partition')].forEach(function(t){hd.appendChild(h('th','',t));});
+  const body=$('#cBody');body.textContent='';
+  let base=0,maxd=0;
+  rows.forEach(function(r){
+    if(r.base)base++;if(r.d>maxd)maxd=r.d;
+    const tr=h('tr',r.base?'ctr-base':'');
+    tr.appendChild(h('td','',String(r.id)));
+    const c=h('td','c-call','quickSort(arr, '+r.lo+', '+r.hi+')');c.style.paddingInlineStart=(8+r.d*16)+'px';tr.appendChild(c);
+    tr.appendChild(h('td','c-arr',r.base?(r.sub.length?fmt(r.sub):'{ }'):fmt(r.sub)));
+    tr.appendChild(h('td','',r.base?'—':String(r.p)));
+    tr.appendChild(h('td','',r.base?'—':String(r.pi)));
+    tr.appendChild(h('td','c-arr',r.base?G('حالة أساسية (left ≥ right): لا عمل','Base case (left ≥ right): nothing to do'):fmt(r.after)));
+    body.appendChild(tr);
+  });
+  const sorted=EX.slice().sort(function(x,y){return x-y;});
+  $('#cSum').textContent=G('عدد الاستدعاءات: '+rows.length+' (منها '+base+' حالة أساسية) · أقصى عمق: '+maxd+' · الناتج النهائي: '+fmt(sorted),'Calls: '+rows.length+' ('+base+' base cases) · max depth: '+maxd+' · final result: '+fmt(sorted));
+}
+
+/* ---- تعديل المصفوفة من المستخدم ---- */
+function drawLead(){
+  const p=$('#pLead');p.textContent='';
+  const en=LG(),pv=EX[EX.length-1];
+  const b1=h('b','en',fmt(EX));
+  const b2=h('b','en','j'),b3=h('b','en','i');
+  if(en){
+    p.appendChild(document.createTextNode('The array is '));p.appendChild(b1);
+    p.appendChild(document.createTextNode(' and the pivot is the last element ('+pv+'). Press "Next" to follow every comparison and see how the pointers '));
+    p.appendChild(b2);p.appendChild(document.createTextNode(' and '));p.appendChild(b3);p.appendChild(document.createTextNode(' move.'));
+  }else{
+    p.appendChild(document.createTextNode('المصفوفة '));p.appendChild(b1);
+    p.appendChild(document.createTextNode(' والمحور هو آخر عنصر ('+pv+'). اضغط «التالي» لتتابع كل مقارنة وكيف يتحرك المؤشران '));
+    p.appendChild(b2);p.appendChild(document.createTextNode(' و '));p.appendChild(b3);p.appendChild(document.createTextNode('.'));
+  }
+}
+function drawEditorLabels(){
+  const en=LG();
+  $('#pInLbl').textContent=G('عدّل المصفوفة (من 2 إلى 12 عدداً صحيحاً بين 0 و 999، تفصل بينها فاصلة أو مسافة)','Edit the array (2 to 12 integers from 0 to 999, separated by commas or spaces)');
+  $('#pApply').textContent=G('تطبيق','Apply');
+  $('#pDef').textContent=G('المصفوفة الأصلية','Original array');
+  $('#pInput').setAttribute('aria-label',en?'Array values':'قيم المصفوفة');
+}
+function parseArr(txt){
+  const t=String(txt).replace(/[٠-٩]/g,function(d){return String(d.charCodeAt(0)-1632);}).replace(/[۰-۹]/g,function(d){return String(d.charCodeAt(0)-1776);});
+  const parts=t.split(/[\s,،;]+/).filter(Boolean);
+  if(parts.length<2||parts.length>12)return {err:G('أدخل من 2 إلى 12 عنصراً (الآن: '+parts.length+').','Enter 2 to 12 elements (now: '+parts.length+').')};
+  const out=[];
+  for(let k=0;k<parts.length;k++){
+    if(!/^\d{1,3}$/.test(parts[k]))return {err:G('القيمة «'+parts[k]+'» غير صالحة؛ استخدم أعداداً صحيحة من 0 إلى 999.','The value "'+parts[k]+'" is invalid; use whole numbers from 0 to 999.')};
+    out.push(parseInt(parts[k],10));
+  }
+  return {arr:out};
+}
+function setArray(arr){
+  EX=arr.slice();PS=lomutoSteps();pk=0;LV=buildLevels();shown=1;
+  $('#pInput').value=EX.join(', ');$('#pErr').textContent='';$('#pInput').removeAttribute('aria-invalid');
+  drawLead();drawPartition();drawTree();drawCalls();
+}
+$('#pForm').addEventListener('submit',function(e){
+  e.preventDefault();
+  const r=parseArr($('#pInput').value);
+  if(r.err){$('#pErr').textContent=r.err;$('#pInput').setAttribute('aria-invalid','true');return;}
+  setArray(r.arr);
+});
+$('#pInput').addEventListener('input',function(){$('#pErr').textContent='';this.removeAttribute('aria-invalid');});
+$('#pDef').addEventListener('click',function(){setArray(DEF);});
+
 /* عند تغيير اللغة نعيد رسم الأجزاء الديناميكية */
-window.addEventListener('av-lang',function(){PAINT.dc();PAINT.ps();drawPartition();drawTree();});
-drawPartition();drawTree();
+window.addEventListener('av-lang',function(){PAINT.dc();PAINT.ps();drawLead();drawEditorLabels();drawPartition();drawTree();drawCalls();});
+$('#pInput').value=EX.join(', ');drawEditorLabels();drawLead();drawPartition();drawTree();drawCalls();
 })();
 </script>
 
@@ -3604,74 +3848,531 @@ route();
 </script>
 
 <script id="graph-js">
-/* ============ مصوّر الرسوم: BFS وDFS وA* على شبكة ============ */
+/* ============ المخطط البياني (Graph Visualization): بحث الشبكة + البحث المحلي + البحث التنافسي ============ */
 (function(){
 'use strict';
-const $=function(q){return document.querySelector(q);};
+const $=function(q,r){return (r||document).querySelector(q);};
 function h(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;}
 const G=function(ar,en){return I18N.lang()==='en'?en:ar;};
 const shell=$('#shell'),box=$('#graphguide');
-const R=9,C=13,START=4*C+1,GOAL=4*C+11,DIRS=[[-1,0],[0,1],[1,0],[0,-1]];
-let AK='bfs',W=new Set(),ST=[],I=0,timer=null,SP=6,LG='py',painting=null;
-try{if(typeof S!=='undefined'&&S.lang)LG=S.lang;}catch(e){}
-const nm=function(k){return '('+((k/C)|0)+','+(k%C)+')';};
-const man=function(a,b){return Math.abs(((a/C)|0)-((b/C)|0))+Math.abs(a%C-b%C);};
-function nbrs(k){const r=(k/C)|0,c=k%C,o=[];DIRS.forEach(function(d){const nr=r+d[0],nc=c+d[1];if(nr>=0&&nr<R&&nc>=0&&nc<C&&!W.has(nr*C+nc))o.push(nr*C+nc);});return o;}
-function pathOf(par,t){const p=[];let k=t;while(k!==-1&&k!==undefined){p.push(k);k=par.get(k);}return p.reverse();}
+const MAXN=41,MINN=15,MAXH=60000,CAPX=20000;
+const PREF=[[1,0],[0,1],[0,-1],[-1,0]];            /* أولوية الحركة: أسفل ثم يمين ثم يسار ثم أعلى (بحث عمودي من S في الأعلى إلى G في الأسفل) */
 
-/* ---------- المحاكاة ---------- */
-function run(kind){
-  const st=[],closed=[];
-  const P=function(o){st.push(Object.assign({open:[],closed:closed.slice(),cur:-1,nb:[],path:[],line:'',msg:'',done:'',fm:null},o));};
-  const par=new Map();
-  if(kind==='bfs'){
-    const q=[START];par.set(START,-1);
-    P({open:q.slice(),line:'init',msg:G('نضع نقطة البداية '+nm(START)+' في الطابور.','Put the start '+nm(START)+' in the queue.')});
-    while(q.length){
-      const cur=q.shift();closed.push(cur);
-      P({open:q.slice(),cur:cur,line:'pop',msg:G('نسحب '+nm(cur)+' من مقدمة الطابور ونعدّه مزاراً.','Dequeue '+nm(cur)+' and mark it visited.')});
-      if(cur===GOAL){P({cur:cur,path:pathOf(par,GOAL),line:'found',done:'found',msg:G('وصلنا إلى الهدف! طول المسار = '+(pathOf(par,GOAL).length-1)+' خطوة، وهو الأقصر.','Goal reached! Path length = '+(pathOf(par,GOAL).length-1)+' steps, the shortest.')});return st;}
-      const add=[];nbrs(cur).forEach(function(n){if(!par.has(n)){par.set(n,cur);q.push(n);add.push(n);}});
-      P({open:q.slice(),cur:cur,nb:add,line:'push',msg:add.length?G('نضيف '+add.length+' جار جديد إلى نهاية الطابور.','Enqueue '+add.length+' new neighbour(s) at the back.'):G('لا جيران جدد لإضافتهم.','No new neighbours to add.')});
+/* ---------- كومة ثنائية للطوابير ذات الأولوية ---------- */
+function Heap(cmp){this.a=[];this.cmp=cmp;}
+Heap.prototype.push=function(x){const a=this.a,c=this.cmp;let i=a.length;a.push(x);while(i>0){const p=(i-1)>>1;if(c(a[i],a[p])<0){const t=a[i];a[i]=a[p];a[p]=t;i=p;}else break;}};
+Heap.prototype.pop=function(){const a=this.a,c=this.cmp;if(!a.length)return undefined;const top=a[0],last=a.pop();if(a.length){a[0]=last;let i=0;for(;;){let l=2*i+1,r=l+1,m=i;if(l<a.length&&c(a[l],a[m])<0)m=l;if(r<a.length&&c(a[r],a[m])<0)m=r;if(m===i)break;const t=a[i];a[i]=a[m];a[m]=t;i=m;}}return top;};
+Heap.prototype.sorted=function(n){return this.a.slice().sort(this.cmp).slice(0,n);};
+
+/* ---------- محرك خوارزميات الشبكة (مولّدات كسولة) ---------- */
+/* حالات الخلايا: 0 فارغ، 1 حدود (Frontier)، 2 مزارة، 3 حدود الاتجاه المعاكس، 4 مزارة بالاتجاه المعاكس، 5 المسار النهائي، 6 مهملة/مقصوصة */
+function* gridAlgo(id,c){
+  const N=c.N,T=N*N,S0=c.S,G0=c.G,P=c.p;
+  const mir=new Uint8Array(T),lbm=new Array(T).fill(''),ch=[],lb=[],ever=new Uint8Array(T);
+  let vis=0,exp=0,depth=0;
+  const hh=function(k){return Math.abs(((k/N)|0)-((G0/N)|0))+Math.abs(k%N-G0%N);};
+  function set(k,s){if(mir[k]!==s){ch.push([k,s,mir[k]]);mir[k]=s;}}
+  function lab(k,t){t=String(t);if(lbm[k]!==t){lb.push([k,t,lbm[k]]);lbm[k]=t;}}
+  function V(k,s){set(k,s||2);lab(k,'');if(!ever[k]){ever[k]=1;vis++;}}
+  function Fr(k,s){if(mir[k]===0||mir[k]===6)set(k,s||1);}
+  function mk(o){const st={ch:ch.splice(0),lb:lb.splice(0),cur:[],fr:0,fp:[],vis:vis,exp:exp,depth:depth,pc:null,done:'',line:'',msg:''};for(const k in o)st[k]=o[k];return st;}
+  function nbrs(k){const r=(k/N)|0,cc=k%N,o=[];for(let i=0;i<4;i++){const nr=r+PREF[i][0],nc=cc+PREF[i][1];if(nr>=0&&nr<N&&nc>=0&&nc<N&&!c.wall(nr,nc))o.push(nr*N+nc);}return o;}
+  const nm=function(k){return '('+((k/N)|0)+','+(k%N)+')';};
+  function pathOf(par,t){const p=[];let k=t;while(k>=0){p.push(k);k=par[k];}return p.reverse();}
+  function* found(path,msg,line){for(const k of path)if(k!==S0&&k!==G0){set(k,5);lab(k,'');}
+    yield mk({done:'found',line:line||'found',pc:path.length-1,cur:[G0],path:path,msg:msg||G('وصلنا إلى الهدف! تكلفة المسار = '+(path.length-1)+' خطوة.','Goal reached! Path cost = '+(path.length-1)+' steps.')});}
+  function* fail(msg,kind){yield mk({done:kind||'fail',line:'fail',msg:msg||G('لا يوجد مسار بين S وG.','No path exists between S and G.')});}
+  const pv=function(arr,fn){return arr.slice(0,12).map(fn);};
+
+  /* ===== BFS ===== */
+  if(id==='bfs'){
+    const q=[S0],par=new Int32Array(T).fill(-2),d=new Int32Array(T);par[S0]=-1;Fr(S0);
+    yield mk({line:'init',fr:1,fp:[[S0,'']],msg:G('نضع S '+nm(S0)+' في الطابور.','Put S '+nm(S0)+' in the queue.')});
+    let qi=0;
+    while(qi<q.length){
+      const cur=q[qi++];exp++;V(cur);if(d[cur]>depth)depth=d[cur];
+      yield mk({line:'pop',cur:[cur],fr:q.length-qi,fp:pv(q.slice(qi,qi+12),function(k){return [k,''];}),msg:G('نسحب '+nm(cur)+' من مقدمة الطابور (العمق '+d[cur]+').','Dequeue '+nm(cur)+' (depth '+d[cur]+').')});
+      if(cur===G0){yield* found(pathOf(par,G0));return;}
+      const add=[];nbrs(cur).forEach(function(n){if(par[n]===-2){par[n]=cur;d[n]=d[cur]+1;q.push(n);Fr(n);add.push(n);}});
+      yield mk({line:'push',cur:[cur],fr:q.length-qi,fp:pv(q.slice(qi,qi+12),function(k){return [k,''];}),msg:add.length?G('نضيف '+add.length+' جار جديد إلى نهاية الطابور.','Enqueue '+add.length+' new neighbour(s) at the back.'):G('لا جيران جدد.','No new neighbours.')});
     }
-  }else if(kind==='dfs'){
-    const stk=[[START,-1]],seen=new Set();
-    P({open:[START],line:'init',msg:G('نضع نقطة البداية '+nm(START)+' في المكدس.','Push the start '+nm(START)+' on the stack.')});
+    yield* fail();return;
+  }
+  /* ===== DFS ===== */
+  if(id==='dfs'){
+    const stk=[[S0,-1,0]],par=new Int32Array(T).fill(-2),seen=new Uint8Array(T);Fr(S0);
+    yield mk({line:'init',fr:1,fp:[[S0,'']],msg:G('ندفع S '+nm(S0)+' في المكدس.','Push S '+nm(S0)+' on the stack.')});
+    const prev=function(){return pv(stk.slice().reverse(),function(e){return [e[0],''];});};
     while(stk.length){
-      const e=stk.pop(),cur=e[0];if(seen.has(cur))continue;
-      seen.add(cur);par.set(cur,e[1]);closed.push(cur);
-      P({open:stk.map(function(x){return x[0];}),cur:cur,line:'pop',msg:G('نسحب '+nm(cur)+' من قمة المكدس ونزوره.','Pop '+nm(cur)+' from the top of the stack and visit it.')});
-      if(cur===GOAL){const p=pathOf(par,GOAL);P({cur:cur,path:p,line:'found',done:'found',msg:G('وصلنا إلى الهدف! طول المسار = '+(p.length-1)+' خطوة (قد لا يكون الأقصر).','Goal reached! Path length = '+(p.length-1)+' steps (not necessarily shortest).')});return st;}
-      const add=[];nbrs(cur).forEach(function(n){if(!seen.has(n)){stk.push([n,cur]);add.push(n);}});
-      P({open:stk.map(function(x){return x[0];}),cur:cur,nb:add,line:'push',msg:add.length?G('ندفع '+add.length+' جار إلى المكدس؛ آخر جار مضاف يُستكشف أولاً.','Push '+add.length+' neighbour(s); the last one pushed is explored first.'):G('لا جيران جدد، سنتراجع إلى العقدة السابقة في المكدس.','No new neighbours; backtrack to the previous node on the stack.')});
+      const e=stk.pop(),cur=e[0];if(seen[cur])continue;
+      seen[cur]=1;par[cur]=e[1];exp++;V(cur);if(e[2]>depth)depth=e[2];
+      yield mk({line:'pop',cur:[cur],fr:stk.length,fp:prev(),msg:G('نسحب '+nm(cur)+' من قمة المكدس ونزوره (العمق '+e[2]+').','Pop '+nm(cur)+' from the top and visit it (depth '+e[2]+').')});
+      if(cur===G0){yield* found(pathOf(par,G0));return;}
+      const ns=nbrs(cur),add=[];for(let i=ns.length-1;i>=0;i--){const n=ns[i];if(!seen[n]){stk.push([n,cur,e[2]+1]);Fr(n);add.push(n);}}
+      yield mk({line:'push',cur:[cur],fr:stk.length,fp:prev(),msg:add.length?G('ندفع '+add.length+' جار؛ أول جار في ترتيب الأولوية (الأسفل) يُستكشف أولاً.','Push '+add.length+' neighbour(s); the first in priority order (down) is explored first.'):G('لا جيران جدد؛ سنتراجع.','No new neighbours; we backtrack.')});
     }
-  }else{
-    const g=new Map([[START,0]]),op=[{k:START,g:0,h:man(START,GOAL)}],cl=new Set();par.set(START,-1);
-    const fmOf=function(){const m={};op.forEach(function(x){m[x.k]=x.g+x.h;});return m;};
-    const srt=function(){op.sort(function(a,b){return (a.g+a.h)-(b.g+b.h)||a.h-b.h;});};
-    P({open:[START],fm:fmOf(),line:'init',msg:G('نبدأ: g = 0 وh = '+man(START,GOAL)+' (مسافة مانهاتن إلى الهدف)، إذن f = '+man(START,GOAL)+'.','Start: g = 0, h = '+man(START,GOAL)+' (Manhattan distance to goal), so f = '+man(START,GOAL)+'.')});
-    while(op.length){
-      srt();const e=op.shift();if(cl.has(e.k))continue;
-      cl.add(e.k);closed.push(e.k);const cur=e.k;
-      P({open:op.map(function(x){return x.k;}),fm:fmOf(),cur:cur,line:'pop',msg:G('نختار '+nm(cur)+' لأن f = g + h = '+e.g+' + '+e.h+' = '+(e.g+e.h)+' هي الأصغر.','Pick '+nm(cur)+' since f = g + h = '+e.g+' + '+e.h+' = '+(e.g+e.h)+' is the smallest.')});
-      if(cur===GOAL){const p=pathOf(par,GOAL);P({fm:{},cur:cur,path:p,line:'found',done:'found',msg:G('وصلنا إلى الهدف! طول المسار = '+(p.length-1)+' خطوة، وهو الأقصر.','Goal reached! Path length = '+(p.length-1)+' steps, the shortest.')});return st;}
-      const add=[];nbrs(cur).forEach(function(n){const ng=g.get(cur)+1;if(!cl.has(n)&&ng<(g.has(n)?g.get(n):1e9)){g.set(n,ng);par.set(n,cur);op.push({k:n,g:ng,h:man(n,GOAL)});add.push(n);}});
-      P({open:op.map(function(x){return x.k;}),fm:fmOf(),cur:cur,nb:add,line:'push',msg:add.length?G('نحدّث '+add.length+' جار: g = '+(g.get(cur)+1)+'، ونحسب f = g + h لكل منها.','Update '+add.length+' neighbour(s): g = '+(g.get(cur)+1)+', computing f = g + h for each.'):G('لا تحسينات جديدة للجيران.','No improvements for the neighbours.')});
+    yield* fail();return;
+  }
+  /* ===== DLS / IDS (بحث بالعمق مقيّد؛ يُعاد توسيع العقدة فقط إذا وُصل إليها بعمق أصغر) ===== */
+  function* dls(L,ids){
+    const best=new Int32Array(T).fill(1e9),par=new Int32Array(T).fill(-2),stk=[[S0,-1,0]];let cut=false;Fr(S0);
+    while(stk.length){
+      const e=stk.pop(),cur=e[0],d=e[2];if(best[cur]<=d)continue;
+      best[cur]=d;par[cur]=e[1];exp++;V(cur);if(d>depth)depth=d;
+      if(cur===G0){yield* found(pathOf(par,G0));return 'found';}
+      let msg,line=ids?'visit':'expand';
+      if(d<L){const ns=nbrs(cur);let n2=0;for(let i=ns.length-1;i>=0;i--){const n=ns[i];if(best[n]>d+1){stk.push([n,cur,d+1]);Fr(n);n2++;}}
+        msg=G('نوسّع '+nm(cur)+' (العمق '+d+' < الحد '+L+') ونضيف '+n2+' جار.','Expand '+nm(cur)+' (depth '+d+' < limit '+L+'), adding '+n2+' neighbour(s).');}
+      else{if(nbrs(cur).some(function(n){return best[n]>d+1;}))cut=true;line=ids?'visit':'cutoff';msg=G('وصلنا إلى حد العمق '+L+' عند '+nm(cur)+': لا نتعمق أكثر (cutoff).','Depth limit '+L+' reached at '+nm(cur)+': not going deeper (cutoff).');}
+      yield mk({line:line,cur:[cur],fr:stk.length,fp:pv(stk.slice().reverse(),function(x){return [x[0],'d'+x[2]];}),msg:msg});
+    }
+    return cut?'cutoff':'fail';
+  }
+  if(id==='dls'){
+    const L=P.limit;Fr(S0);
+    yield mk({line:'init',fr:1,fp:[[S0,'']],msg:G('نبدأ DLS بحد عمق L = '+L+'.','Start DLS with depth limit L = '+L+'.')});
+    const r=yield* dls(L,false);if(r==='found')return;
+    yield mk({done:r==='cutoff'?'cutoff':'fail',line:'fail',msg:r==='cutoff'?G('انتهى البحث بـ cutoff: لم نجد G ضمن حد العمق '+L+'، جرّب حداً أكبر.','Search ended with a cutoff: G was not found within depth limit '+L+'; try a larger limit.'):G('لا يوجد مسار بين S وG.','No path exists between S and G.')});
+    return;
+  }
+  if(id==='ids'){
+    for(let L=0;L<=T;L++){
+      for(let k=0;k<T;k++){if(mir[k]!==0&&mir[k]!==5){set(k,0);}lab(k,'');}
+      yield mk({line:'iter',fr:1,fp:[[S0,'']],msg:G('الدورة '+(L+1)+': نشغّل DLS بحد عمق L = '+L+'.','Round '+(L+1)+': run DLS with depth limit L = '+L+'.')});
+      const r=yield* dls(L,true);if(r==='found')return;
+      if(r==='fail'){yield* fail();return;}
+    }
+    yield* fail();return;
+  }
+  /* ===== UCS / A* / GBFS (طابور أولوية) ===== */
+  if(id==='ucs'||id==='astar'||id==='gbfs'){
+    const g=new Int32Array(T).fill(1e9),par=new Int32Array(T).fill(-2),closed=new Uint8Array(T),disc=new Uint8Array(T);let seq=0;
+    const key=function(n){return id==='ucs'?n.g:(id==='gbfs'?n.h:n.g+n.h);};
+    const heap=new Heap(function(a,b){return key(a)-key(b)||(id==='astar'?a.h-b.h:0)||a.s-b.s;});
+    const L=function(n){return key(n);};
+    g[S0]=0;par[S0]=-1;disc[S0]=1;heap.push({k:S0,g:0,h:hh(S0),s:seq++});Fr(S0);lab(S0,L({g:0,h:hh(S0)}));
+    const prv=function(){return heap.sorted(12).map(function(n){return [n.k,(id==='ucs'?'g=':id==='gbfs'?'h=':'f=')+key(n)];});};
+    yield mk({line:'init',fr:1,fp:prv(),msg:id==='astar'?G('نبدأ: g = 0 وh = '+hh(S0)+' (مسافة مانهاتن) فـ f = '+hh(S0)+'.','Start: g = 0, h = '+hh(S0)+' (Manhattan), so f = '+hh(S0)+'.'):G('نضع S في طابور الأولوية.','Put S in the priority queue.')});
+    while(heap.a.length){
+      const n=heap.pop();if(closed[n.k]||(id!=='gbfs'&&n.g>g[n.k]))continue;
+      closed[n.k]=1;exp++;V(n.k);if(n.g>depth)depth=n.g;
+      yield mk({line:'pop',cur:[n.k],fr:heap.a.length,fp:prv(),msg:id==='astar'?G('نختار '+nm(n.k)+' لأن f = g + h = '+n.g+' + '+n.h+' = '+(n.g+n.h)+' هي الأصغر.','Pick '+nm(n.k)+' since f = g + h = '+n.g+' + '+n.h+' = '+(n.g+n.h)+' is smallest.'):(id==='gbfs'?G('نختار '+nm(n.k)+' لأن h = '+n.h+' هي الأصغر.','Pick '+nm(n.k)+' since h = '+n.h+' is smallest.'):G('نختار '+nm(n.k)+' لأن g = '+n.g+' هي الأقل تكلفة.','Pick '+nm(n.k)+' since g = '+n.g+' is the cheapest.'))});
+      if(n.k===G0){yield* found(pathOf(par,G0));return;}
+      const add=[];
+      nbrs(n.k).forEach(function(m){
+        const ng=n.g+1;
+        if(id==='gbfs'){if(!disc[m]&&!closed[m]){disc[m]=1;par[m]=n.k;g[m]=ng;const o={k:m,g:ng,h:hh(m),s:seq++};heap.push(o);Fr(m);lab(m,L(o));add.push(m);}}
+        else if(!closed[m]&&ng<g[m]){g[m]=ng;par[m]=n.k;const o={k:m,g:ng,h:hh(m),s:seq++};heap.push(o);Fr(m);lab(m,L(o));add.push(m);}
+      });
+      yield mk({line:'push',cur:[n.k],fr:heap.a.length,fp:prv(),msg:add.length?G('نحدّث/نضيف '+add.length+' جار في طابور الأولوية.','Update/add '+add.length+' neighbour(s) in the priority queue.'):G('لا تحسينات للجيران.','No improvements for neighbours.')});
+    }
+    yield* fail();return;
+  }
+  /* ===== BDS: بحث ثنائي الاتجاه (BFS من S وBFS من G) ===== */
+  if(id==='bds'){
+    const da=new Int32Array(T).fill(-1),db=new Int32Array(T).fill(-1),pa=new Int32Array(T).fill(-1),pb=new Int32Array(T).fill(-1),qa=[S0],qb=[G0];
+    let ia=0,ib=0,mu=Infinity,meet=-1,turn=0;da[S0]=0;db[G0]=0;Fr(S0,1);Fr(G0,3);
+    yield mk({line:'init',fr:2,fp:[[S0,'S'],[G0,'G']],msg:G('نبدأ بحثين: من S (فوق) ومن G (تحت).','Start two searches: from S (top) and from G (bottom).')});
+    let ca=-1,cb=-1;
+    while(ia<qa.length&&ib<qb.length){
+      if(mu<Infinity&&da[qa[ia]]+db[qb[ib]]>=mu)break;
+      let line='expand',cur,msg,add=0;
+      if(turn===0){cur=qa[ia++];ca=cur;exp++;V(cur,2);if(da[cur]>depth)depth=da[cur];
+        nbrs(cur).forEach(function(n){if(da[n]===-1){da[n]=da[cur]+1;pa[n]=cur;qa.push(n);Fr(n,1);add++;}
+          if(da[n]!==-1&&db[n]!==-1){const cand=da[cur]+1+db[n];if(cand<mu){mu=cand;meet=n;line='meet';}}});
+        msg=G('الاتجاه الأمامي يوسّع '+nm(cur)+' (+'+add+' جار).','Forward search expands '+nm(cur)+' (+'+add+').');}
+      else{cur=qb[ib++];cb=cur;exp++;V(cur,4);if(db[cur]>depth)depth=db[cur];
+        nbrs(cur).forEach(function(n){if(db[n]===-1){db[n]=db[cur]+1;pb[n]=cur;qb.push(n);Fr(n,3);add++;}
+          if(db[n]!==-1&&da[n]!==-1){const cand=db[cur]+1+da[n];if(cand<mu){mu=cand;meet=n;line='meet';}}});
+        msg=G('الاتجاه المعاكس يوسّع '+nm(cur)+' (+'+add+' جار).','Backward search expands '+nm(cur)+' (+'+add+').');}
+      if(line==='meet')msg=G('التقى الاتجاهان عند '+nm(meet)+': تكلفة المسار الحالية μ = '+mu+'.','The two searches met at '+nm(meet)+': current path cost μ = '+mu+'.');
+      turn=1-turn;
+      yield mk({line:line,cur:[ca,cb].filter(function(x){return x>=0;}),fr:(qa.length-ia)+(qb.length-ib),fp:pv(qa.slice(ia,ia+6).map(function(k){return [k,'→'];}).concat(qb.slice(ib,ib+6).map(function(k){return [k,'←'];})),function(x){return x;}),msg:msg});
+    }
+    if(mu<Infinity){const A=[];let k=meet;while(k>=0){A.push(k);k=pa[k];}A.reverse();const B=[];k=pb[meet];while(k>=0){B.push(k);k=pb[k];}
+      yield* found(A.concat(B));return;}
+    yield* fail();return;
+  }
+  /* ===== IDA* ===== */
+  if(id==='idastar'){
+    let thr=hh(S0);
+    for(;;){
+      for(let k=0;k<T;k++){if(mir[k]!==0&&mir[k]!==5)set(k,0);lab(k,'');}
+      yield mk({line:'iter',fr:1,fp:[[S0,'f≤'+thr]],msg:G('دورة جديدة: حد التكلفة f ≤ '+thr+'.','New round: cost bound f ≤ '+thr+'.')});
+      const best=new Int32Array(T).fill(1e9),par=new Int32Array(T).fill(-2),stk=[[S0,-1,0]];let nxt=Infinity;Fr(S0);
+      while(stk.length){
+        const e=stk.pop(),cur=e[0],g=e[2];if(best[cur]<=g)continue;
+        const f=g+hh(cur);
+        if(f>thr){if(f<nxt)nxt=f;set(cur,6);continue;}
+        best[cur]=g;par[cur]=e[1];exp++;V(cur);if(g>depth)depth=g;
+        if(cur===G0){yield* found(pathOf(par,G0));return;}
+        const ns=nbrs(cur);for(let i=ns.length-1;i>=0;i--){const n=ns[i];if(best[n]>g+1){stk.push([n,cur,g+1]);Fr(n);}}
+        yield mk({line:'visit',cur:[cur],fr:stk.length,fp:pv(stk.slice().reverse(),function(x){return [x[0],'f='+(x[2]+hh(x[0]))];}),msg:G('نوسّع '+nm(cur)+': g = '+g+'، h = '+hh(cur)+'، f = '+f+' ≤ '+thr+'.','Expand '+nm(cur)+': g = '+g+', h = '+hh(cur)+', f = '+f+' ≤ '+thr+'.')});
+      }
+      if(nxt===Infinity){yield* fail();return;}
+      yield mk({line:'iter',msg:G('لم نجد G ضمن الحد '+thr+'؛ الحد التالي = أصغر f تجاوزه = '+nxt+'.','G not found within bound '+thr+'; next bound = smallest f above it = '+nxt+'.')});
+      thr=nxt;
     }
   }
-  P({line:'fail',done:'fail',msg:G('لا يوجد مسار بين البداية والهدف.','No path exists between start and goal.')});
-  return st;
+  /* ===== RBFS ===== */
+  if(id==='rbfs'){
+    const par=new Int32Array(T).fill(-2),anc=new Uint8Array(T);let abort=false,sq=0;
+    function* rb(k,g,fk,limit,p){
+      exp++;if(exp>CAPX){abort=true;return {ok:false,f:Infinity};}
+      V(k);par[k]=p;if(g>depth)depth=g;anc[k]=1;
+      if(k===G0)return {ok:true,f:fk};
+      const succ=[];nbrs(k).forEach(function(n){if(!anc[n]){succ.push({n:n,g:g+1,f:Math.max(g+1+hh(n),fk),s:sq++});}});
+      if(!succ.length){anc[k]=0;return {ok:false,f:Infinity};}
+      succ.forEach(function(s){Fr(s.n);lab(s.n,s.f);});
+      yield mk({line:'expand',cur:[k],fr:succ.length,fp:succ.slice(0,12).map(function(s){return [s.n,'f='+s.f];}),msg:G('نوسّع '+nm(k)+' (f_limit = '+(limit===Infinity?'∞':limit)+') وننشئ '+succ.length+' خلف بقيم f.','Expand '+nm(k)+' (f_limit = '+(limit===Infinity?'∞':limit)+'), creating '+succ.length+' successor(s) with f-values.')});
+      for(;;){
+        succ.sort(function(a,b){return a.f-b.f||a.s-b.s;});
+        const b=succ[0];
+        if(b.f>limit){anc[k]=0;return {ok:false,f:b.f};}
+        const alt=succ.length>1?succ[1].f:Infinity;
+        yield mk({line:'recurse',cur:[b.n],fr:succ.length,fp:succ.slice(0,12).map(function(s){return [s.n,'f='+s.f];}),msg:G('نتعمق في '+nm(b.n)+' (f = '+b.f+') بحد جديد = min(f_limit، البديل '+(alt===Infinity?'∞':alt)+').','Recurse into '+nm(b.n)+' (f = '+b.f+') with new limit = min(f_limit, alternative '+(alt===Infinity?'∞':alt)+').')});
+        const r=yield* rb(b.n,b.g,b.f,Math.min(limit,alt),k);
+        if(r.ok){return r;}
+        if(abort)return r;
+        b.f=r.f;set(b.n,6);lab(b.n,r.f===Infinity?'∞':r.f);anc[b.n]=0;
+        yield mk({line:'back',cur:[k],fr:succ.length,fp:succ.slice(0,12).map(function(s){return [s.n,'f='+s.f];}),msg:G('تراجعنا إلى '+nm(k)+': نحفظ f الجديدة = '+(r.f===Infinity?'∞':r.f)+' للخلف المنسي ونعيد الاختيار.','Backed up to '+nm(k)+': remember the new f = '+(r.f===Infinity?'∞':r.f)+' for the forgotten successor and choose again.')});
+      }
+    }
+    const res=yield* rb(S0,0,hh(S0),Infinity,-1);
+    if(res.ok){yield* found(pathOf(par,G0));return;}
+    if(abort){yield mk({done:'limit',line:'fail',msg:G('توقّف البحث لتجاوز الحد الأقصى للتوسعات ('+CAPX+') — RBFS قد يعيد التوسع كثيراً في الشبكات المعقدة.','Search stopped at the expansion cap ('+CAPX+') — RBFS may re-expand heavily on complex grids.')});return;}
+    yield* fail();return;
+  }
+  /* ===== SMA* ===== */
+  if(id==='smastar'){
+    const M=P.mem,cnt=new Int32Array(T),exk=new Int32Array(T),everM=new Uint8Array(T);
+    const root={k:S0,g:0,par:null,d:0,f:hh(S0),cands:null,gi:0,kids:new Set(),forgot:new Map()};
+    const Q=new Set([root]);let mem=1,mdep=0;
+    function show(k){const s=cnt[k]>0?(exk[k]>0?2:1):(everM[k]?6:0);set(k,s);if(!ever[k]&&cnt[k]>0){ever[k]=1;vis++;}}
+    function add(n){cnt[n.k]++;everM[n.k]=1;show(n.k);}
+    function isAnc(n,k){for(let a=n;a;a=a.par)if(a.k===k)return true;return false;}
+    function allGen(n){return n.cands&&n.gi>=n.cands.length;}
+    function backup(n){let nf=Infinity;n.kids.forEach(function(x){if(x.f<nf)nf=x.f;});n.forgot.forEach(function(v){if(v<nf)nf=v;});
+      if(nf!==n.f){n.f=nf;if(n.par&&allGen(n.par))backup(n.par);}}
+    add(root);lab(S0,root.f);
+    yield mk({line:'init',fr:1,fp:[[S0,'f='+root.f]],msg:G('نبدأ بالجذر S (f = '+root.f+') وحد الذاكرة M = '+M+' عقدة.','Start with root S (f = '+root.f+') and a memory budget of M = '+M+' nodes.')});
+    let it=0;
+    while(true){
+      if(!Q.size||++it>MAXH){yield* fail(!Q.size?G('الطابور فارغ: لا يوجد مسار.','The queue is empty: no path.'):G('تجاوز الحد الأقصى للخطوات.','Step cap reached.'),!Q.size?'fail':'limit');return;}
+      let n=null;Q.forEach(function(x){if(!n||x.f<n.f||(x.f===n.f&&x.d>n.d))n=x;});
+      if(n.f===Infinity){yield* fail(G('لا يمكن المتابعة: كل العقد المتاحة f = ∞ (الذاكرة M = '+M+' غير كافية لحل أعمق).','Cannot continue: every available node has f = ∞ (memory M = '+M+' is too small for a deeper solution).'),'limit');return;}
+      exp++;if(n.d>depth)depth=n.d;
+      if(n.k===G0){const path=[];for(let a=n;a;a=a.par)path.push(a.k);path.reverse();yield* found(path,G('وصلنا إلى الهدف! تكلفة المسار = '+(path.length-1)+' والذاكرة المستخدمة '+mem+' / '+M+' عقدة.','Goal reached! Path cost = '+(path.length-1)+', memory used '+mem+' / '+M+' nodes.'));return;}
+      if(!n.cands)n.cands=nbrs(n.k).filter(function(x){return !isAnc(n,x);});
+      let cell=-1,fv=null;
+      if(n.gi<n.cands.length){cell=n.cands[n.gi++];if(n.gi===1){exk[n.k]++;}}
+      else{let bf=Infinity;n.forgot.forEach(function(v,kk){if(v<bf){bf=v;cell=kk;}});if(cell>=0){fv=bf;n.forgot.delete(cell);}}
+      let s=null,line='expand',msg,dead=false;
+      if(cell>=0){
+        const g2=n.g+1;s={k:cell,g:g2,par:n,d:n.d+1,f:0,cands:null,gi:0,kids:new Set(),forgot:new Map()};
+        s.f=(s.d>=M&&cell!==G0)?Infinity:(fv!==null?fv:Math.max(n.f,g2+hh(cell)));
+        n.kids.add(s);mem++;add(s);lab(cell,s.f===Infinity?'∞':s.f);
+        msg=G('نولّد خلفاً '+nm(cell)+' للعقدة '+nm(n.k)+' بقيمة f = '+(s.f===Infinity?'∞':s.f)+(fv!==null?' (أُعيد توليده بعد حذفه)':'')+'.','Generate successor '+nm(cell)+' of '+nm(n.k)+' with f = '+(s.f===Infinity?'∞':s.f)+(fv!==null?' (regenerated after being forgotten)':'')+'.');
+      }else{
+        msg=G('العقدة '+nm(n.k)+' بلا خلف متبقٍ: نصعّد f = ∞ إلى أبيها ونحرر ذاكرتها.','Node '+nm(n.k)+' has no successor left: back up f = ∞ to its parent and free its memory.');
+        if(n.kids.size===0){Q.delete(n);mem--;cnt[n.k]--;if(n.gi>0)exk[n.k]--;show(n.k);lab(n.k,'');dead=true;
+          if(n.par){n.par.kids.delete(n);n.par.forgot.set(n.k,Infinity);if(allGen(n.par))backup(n.par);Q.add(n.par);}}
+      }
+      if(!dead){if(allGen(n))backup(n);if(allGen(n)&&n.forgot.size===0)Q.delete(n);}
+      if(mem>M){
+        let d=null;Q.forEach(function(x){if(x.kids.size===0&&x!==s&&x!==n){if(!d||x.f>d.f||(x.f===d.f&&x.d<d.d))d=x;}});
+        if(!d){yield* fail(G('الذاكرة M = '+M+' صغيرة جداً: لا توجد ورقة يمكن حذفها.','Memory M = '+M+' is too small: no leaf can be deleted.'),'limit');return;}
+        Q.delete(d);mem--;cnt[d.k]--;if(d.gi>0)exk[d.k]--;show(d.k);lab(d.k,'');
+        const p=d.par;p.kids.delete(d);p.forgot.set(d.k,d.f);if(allGen(p))backup(p);Q.add(p);
+        line='forget';msg+=' '+G('الذاكرة ممتلئة: نحذف الورقة '+nm(d.k)+' (f = '+(d.f===Infinity?'∞':d.f)+') ونحفظ قيمتها في أبيها.','Memory is full: delete leaf '+nm(d.k)+' (f = '+(d.f===Infinity?'∞':d.f)+') and remember its value in its parent.');
+      }
+      if(s)Q.add(s);
+      show(n.k);if(s)show(s.k);
+      if(s&&s.d>mdep)mdep=s.d;
+      const qs=Array.from(Q).sort(function(a,b){return a.f-b.f||b.d-a.d;});
+      yield mk({line:line,cur:[n.k],fr:Q.size,fp:qs.slice(0,12).map(function(x){return [x.k,'f='+(x.f===Infinity?'∞':x.f)];}),msg:msg+' ['+G('الذاكرة ','memory ')+mem+'/'+M+']'});
+    }
+  }
 }
 
-/* ---------- البيانات والشيفرة ---------- */
-const META={
- bfs:{n:['البحث بالعرض (BFS)','Breadth-First Search (BFS)'],ds:['طابور Queue (الداخل أولاً يخرج أولاً)','Queue (FIFO)'],opt:['نعم، أقصر مسار بعدد الخطوات','Yes, fewest steps'],cx:'O(V + E)',sp:'O(V)',
-  d:['يستكشف الشبكة طبقة بعد طبقة بدءاً من نقطة البداية، فيزور كل العقد على بُعد خطوة، ثم خطوتين، وهكذا. لذلك أول وصول إلى الهدف يكون عبر أقصر مسار.','Explores the grid layer by layer from the start: all nodes one step away, then two, and so on. So the first time it reaches the goal is via a shortest path.']},
- dfs:{n:['البحث بالعمق (DFS)','Depth-First Search (DFS)'],ds:['مكدس Stack (الداخل أخيراً يخرج أولاً)','Stack (LIFO)'],opt:['لا، قد يجد مساراً طويلاً','No, may find a long path'],cx:'O(V + E)',sp:'O(V)',
-  d:['يتعمق في اتجاه واحد قدر الإمكان قبل أن يتراجع ويجرب غيره، باستخدام مكدس. يجد مساراً إن وُجد، لكنه لا يضمن أنه الأقصر، وشكل استكشافه يتغيّر بترتيب الجيران.','Goes as deep as possible in one direction before backtracking, using a stack. It finds a path if one exists, but not necessarily the shortest, and its shape depends on neighbour order.']},
- astar:{n:['البحث A*','A* Search'],ds:['طابور أولوية Priority Queue حسب f','Priority queue ordered by f'],opt:['نعم، إن كانت heuristic مقبولة','Yes, with an admissible heuristic'],cx:'O(E log V)',sp:'O(V)',
-  d:['يختار دائماً العقدة ذات أصغر f = g + h، حيث g التكلفة المقطوعة وh تقدير المسافة المتبقية (هنا مسافة مانهاتن). يوجّه البحث نحو الهدف، فيستكشف عادةً عقداً أقل من BFS ويبقى مثالياً.','Always picks the node with the smallest f = g + h, where g is the cost so far and h estimates the remaining distance (Manhattan here). It steers toward the goal, usually exploring fewer nodes than BFS while staying optimal.']}
+/* ---------- البحث المحلي: مسألة الملكات الثماني (8-Queens) ---------- */
+const QN=8,QMAX=28;
+function rng(seed){let a=seed>>>0;return function(){a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296;};}
+function attacks(s){let n=0;for(let i=0;i<s.length;i++)for(let j=i+1;j<s.length;j++)if(s[i]===s[j]||Math.abs(s[i]-s[j])===j-i)n++;return n;}
+function fitQ(s){return QMAX-attacks(s);}
+function rndState(R){const s=[];for(let i=0;i<QN;i++)s.push(Math.floor(R()*QN));return s;}
+function neighbours(s){const o=[];for(let c=0;c<QN;c++)for(let r=0;r<QN;r++)if(r!==s[c]){const t=s.slice();t[c]=r;o.push({s:t,c:c,r:r,f:fitQ(t)});}return o;}
+const lsItem=function(s,tag){return {s:s.slice(),f:fitQ(s),t:tag||''};};
+
+function* localAlgo(id,seed,P){
+  const R=rng(seed);let evalN=0,expN=0;
+  const base=function(o){return Object.assign({board:[],list:[],iter:0,fit:0,best:0,vis:evalN,exp:expN,info:[],msg:'',done:''},o);};
+  const SOLVED=G('تم الحل: لا توجد ملكات تتهاجم (fitness = 28).','Solved: no queens attack each other (fitness = 28).');
+  if(id==='hill'){
+    let cur=rndState(R),it=0;evalN=1;let best=fitQ(cur);
+    yield base({board:cur.slice(),list:[lsItem(cur,'الحالة الحالية')],iter:0,fit:best,best:best,nbf:neighbours(cur).map(function(x){return x.f;}),nbRef:best,msg:G('حالة بدء عشوائية، fitness = '+best+' / 28.','Random start state, fitness = '+best+' / 28.')});
+    for(;;){
+      const nb=neighbours(cur);expN++;evalN+=nb.length;
+      let mx=-1;nb.forEach(function(x){if(x.f>mx)mx=x.f;});
+      const cf=fitQ(cur);
+      if(mx<=cf){const solved=cf===QMAX;yield base({board:cur.slice(),list:[lsItem(cur,G('قمة محلية','local max'))],iter:it,fit:cf,best:cf,nbf:nb.map(function(x){return x.f;}),nbRef:cf,done:solved?'solved':'stuck',msg:solved?SOLVED:G('توقّف عند قمة محلية: لا جار أفضل (أفضل جار fitness = '+mx+' ≤ '+cf+').','Stopped at a local maximum: no better neighbour (best neighbour fitness = '+mx+' ≤ '+cf+').')});return;}
+      const tops=nb.filter(function(x){return x.f===mx;}),pick=tops[Math.floor(R()*tops.length)];
+      cur=pick.s;it++;best=Math.max(best,mx);
+      yield base({board:cur.slice(),list:[lsItem(cur,G('الحالة الحالية','current'))],iter:it,fit:mx,best:best,nbf:nb.map(function(x){return x.f;}),nbRef:cf,pick:mx,done:mx===QMAX?'solved':'',msg:G('نقل ملكة العمود '+pick.c+' إلى الصف '+pick.r+' → fitness = '+mx+' (قيّمنا '+nb.length+' جاراً).','Moved the queen of column '+pick.c+' to row '+pick.r+' → fitness = '+mx+' ('+nb.length+' neighbours evaluated).')});
+      if(mx===QMAX)return;
+    }
+  }
+  if(id==='sa'){
+    let cur=rndState(R),T=3,it=0,acc=0,rej=0;const alpha=0.995,Tmin=0.02,IMAX=2500;evalN=1;let bestS=cur.slice(),best=fitQ(cur);
+    yield base({board:cur.slice(),list:[lsItem(cur,'')],iter:0,fit:best,best:best,info:[['T','T',T.toFixed(3)]],msg:G('حالة بدء عشوائية، T = 3، fitness = '+best+'.','Random start state, T = 3, fitness = '+best+'.')});
+    while(it<IMAX&&T>Tmin&&best<QMAX){
+      it++;expN++;
+      const c=Math.floor(R()*QN);let r=Math.floor(R()*(QN-1));if(r>=cur[c])r++;
+      const nx=cur.slice();nx[c]=r;evalN++;
+      const d=fitQ(nx)-fitQ(cur),p=d>=0?1:Math.exp(d/T),ok=R()<p;
+      if(ok){cur=nx;acc++;}else rej++;
+      const cf=fitQ(cur);if(cf>best){best=cf;bestS=cur.slice();}
+      yield base({board:cur.slice(),list:[lsItem(cur,G('الحالية','current')),lsItem(bestS,G('الأفضل','best'))],iter:it,fit:cf,best:best,info:[['T','T',T.toFixed(3)],['Δ','Δ',String(d)],[G('الاحتمال','p'),'p',p.toFixed(3)],[G('مقبول/مرفوض','acc/rej'),'acc/rej',acc+'/'+rej]],
+        msg:G('جار عشوائي (عمود '+c+' → صف '+r+'): Δ = '+d+'، احتمال القبول '+p.toFixed(3)+' ⇒ '+(ok?'قُبل':'رُفض')+'.','Random neighbour (column '+c+' → row '+r+'): Δ = '+d+', accept prob. '+p.toFixed(3)+' ⇒ '+(ok?'accepted':'rejected')+'.')});
+      T*=alpha;
+    }
+    yield base({board:bestS.slice(),list:[lsItem(bestS,G('الأفضل','best'))],iter:it,fit:best,best:best,done:best===QMAX?'solved':'cooled',info:[['T','T',T.toFixed(3)],[G('مقبول/مرفوض','acc/rej'),'acc/rej',acc+'/'+rej]],msg:best===QMAX?SOLVED:G('توقّف: بردت الحرارة أو بلغنا حد التكرارات؛ أفضل fitness = '+best+'.','Stopped: temperature cooled or iteration cap reached; best fitness = '+best+'.')});
+    return;
+  }
+  if(id==='ga'){
+    const PS=20;let pop=[];for(let i=0;i<PS;i++)pop.push(rndState(R));evalN=PS;let gen=0,bestEver=0;
+    for(;;){
+      pop.sort(function(a,b){return fitQ(b)-fitQ(a);});const bf=fitQ(pop[0]);bestEver=Math.max(bestEver,bf);
+      const avg=pop.reduce(function(a,x){return a+fitQ(x);},0)/PS;
+      yield base({board:pop[0].slice(),list:pop.slice(0,8).map(function(x,i){return lsItem(x,'#'+(i+1));}),iter:gen,fit:bf,best:bestEver,done:bf===QMAX?'solved':'',info:[[G('الجيل','Generation'),'Generation',gen],[G('المتوسط','Average'),'Average',avg.toFixed(2)],[G('الجمهرة','Population'),'Population',PS]],
+        msg:bf===QMAX?SOLVED:G('الجيل '+gen+': أفضل فرد fitness = '+bf+'، المتوسط = '+avg.toFixed(2)+'.','Generation '+gen+': best individual fitness = '+bf+', average = '+avg.toFixed(2)+'.')});
+      if(bf===QMAX)return;
+      if(gen>=300){yield base({board:pop[0].slice(),list:[lsItem(pop[0],'')],iter:gen,fit:bf,best:bestEver,done:'limit',msg:G('توقّف عند 300 جيل دون حل؛ أفضل fitness = '+bestEver+'.','Stopped after 300 generations without a solution; best fitness = '+bestEver+'.')});return;}
+      const tour=function(){let b=null;for(let i=0;i<3;i++){const x=pop[Math.floor(R()*PS)];if(!b||fitQ(x)>fitQ(b))b=x;}return b;};
+      const nx=[pop[0].slice(),pop[1].slice()];
+      while(nx.length<PS){const a=tour(),b=tour(),cp=1+Math.floor(R()*(QN-1));const ch=a.slice(0,cp).concat(b.slice(cp));if(R()<0.2)ch[Math.floor(R()*QN)]=Math.floor(R()*QN);nx.push(ch);}
+      pop=nx;gen++;evalN+=PS;expN+=PS;
+    }
+  }
+  if(id==='beam'){
+    const k=P.k;let beams=[[]];let level=0;evalN=1;
+    yield base({board:[],list:[{s:[],f:0,t:G('حزمة فارغة','empty beam')}],iter:0,info:[['k','k',k]],msg:G('نبدأ بحالة فارغة وعرض حزمة k = '+k+': نضع ملكة في كل عمود تباعاً.','Start from an empty state with beam width k = '+k+': place one queen per column.')});
+    for(level=1;level<=QN;level++){
+      const cand=[];beams.forEach(function(b){for(let r=0;r<QN;r++){cand.push(b.concat([r]));}});expN+=beams.length;evalN+=cand.length;
+      const sc=cand.map(function(s){return {s:s,a:attacks(s),q:R()};});sc.sort(function(x,y){return x.a-y.a||x.q-y.q;});
+      beams=sc.slice(0,k).map(function(x){return x.s;});
+      const ba=attacks(beams[0]);
+      yield base({board:beams[0].slice(),list:beams.map(function(s,i){return {s:s.slice(),f:QMAX-attacks(s),t:G('تعارضات '+attacks(s),'conflicts '+attacks(s))};}),iter:level,fit:level===QN?QMAX-ba:0,best:QMAX-ba,done:level===QN?(ba===0?'solved':'fail'):'',info:[['k','k',k],[G('المستوى','Level'),'Level',level+' / '+QN],[G('المرشحون','Candidates'),'Candidates',cand.length]],
+        msg:level===QN?(ba===0?SOLVED:G('انتهت الحزمة دون حل: أفضل حالة فيها '+ba+' تعارضاً (k = '+k+' ضيق).','The beam finished without a solution: the best state has '+ba+' conflicts (k = '+k+' is narrow).')):G('المستوى '+level+': ولّدنا '+cand.length+' مرشحاً وأبقينا أفضل '+k+' (أقل تعارضات: '+ba+').','Level '+level+': generated '+cand.length+' candidates, kept the best '+k+' (fewest conflicts: '+ba+').')});
+      if(level===QN)return;
+    }
+  }
+  if(id==='lbeam'){
+    const k=P.k;let st=[];for(let i=0;i<k;i++)st.push(rndState(R));evalN=k;let it=0;
+    const lst=function(a){return a.map(function(s,i){return lsItem(s,'#'+(i+1));});};
+    const top=function(a){return a.slice().sort(function(x,y){return fitQ(y)-fitQ(x);})[0];};
+    yield base({board:top(st).slice(),list:lst(st),iter:0,fit:fitQ(top(st)),best:fitQ(top(st)),info:[['k','k',k]],msg:G('نبدأ بـ '+k+' حالات عشوائية.','Start with '+k+' random states.')});
+    for(;;){
+      let all=[];st.forEach(function(s){all=all.concat(neighbours(s));});expN+=st.length;evalN+=all.length;
+      const seen={};all.sort(function(a,b){return b.f-a.f||R()-0.5;});
+      const nx=[];for(const x of all){const key=x.s.join('');if(!seen[key]){seen[key]=1;nx.push(x.s);if(nx.length===k)break;}}
+      const cb=fitQ(top(st)),nb=fitQ(top(nx));it++;
+      const solved=nb===QMAX;
+      if(!solved&&nb<=cb){yield base({board:top(st).slice(),list:lst(st),iter:it,fit:cb,best:cb,done:'stuck',info:[['k','k',k],[G('الجيران المقيَّمون','Neighbours'),'Neighbours',all.length]],msg:G('توقّف: أفضل جار (fitness = '+nb+') لا يتفوق على أفضل حالة حالية ('+cb+') — قمة محلية للحزمة.','Stopped: the best neighbour (fitness = '+nb+') does not beat the current best ('+cb+') — a local maximum for the beam.')});return;}
+      st=nx;
+      yield base({board:top(st).slice(),list:lst(st),iter:it,fit:nb,best:nb,done:solved?'solved':'',info:[['k','k',k],[G('الجيران المقيَّمون','Neighbours'),'Neighbours',all.length]],msg:solved?SOLVED:G('التكرار '+it+': ولّدنا '+all.length+' جاراً من '+k+' حالات وأبقينا أفضل '+k+' (أفضل fitness = '+nb+').','Iteration '+it+': generated '+all.length+' neighbours from '+k+' states and kept the best '+k+' (best fitness = '+nb+').')});
+      if(solved)return;
+      if(it>=200){yield base({board:top(st).slice(),list:lst(st),iter:it,fit:nb,best:nb,done:'limit',msg:G('بلغنا حد 200 تكرار.','Reached the 200-iteration cap.')});return;}
+    }
+  }
+}
+
+/* ---------- البحث التنافسي: شجرة لعبة (عمق 3، تفرّع 3) ---------- */
+function buildTree(kind,seed){
+  const R=rng(seed),B=3,D=3,nodes=[];
+  const types=kind==='expectimax'?['max','chance','max','leaf']:['max','min','max','leaf'];
+  function mk(par,depth){const n={id:nodes.length,par:par,depth:depth,type:types[depth],ch:[],val:null,p:1};nodes.push(n);return n;}
+  const root=mk(-1,0);let lvl=[root];
+  for(let d=1;d<=D;d++){const nx=[];lvl.forEach(function(p){for(let i=0;i<B;i++){const c=mk(p.id,d);p.ch.push(c.id);nx.push(c);}});lvl=nx;}
+  nodes.forEach(function(n){if(n.type==='leaf')n.val=1+Math.floor(R()*20);});
+  if(kind==='expectimax'){const pats=[[0.5,0.3,0.2],[0.6,0.3,0.1],[0.4,0.4,0.2],[0.7,0.2,0.1],[0.5,0.25,0.25]];
+    nodes.forEach(function(n){if(n.type==='chance'){const pt=pats[Math.floor(R()*pats.length)].slice().sort(function(){return R()-0.5;});n.ch.forEach(function(c,i){nodes[c].p=pt[i];});}});}
+  /* تخطيط: الأوراق بالتساوي والآباء في المنتصف */
+  const leaves=nodes.filter(function(n){return n.type==='leaf';});leaves.forEach(function(n,i){n.x=34+i*40;});
+  for(let d=D-1;d>=0;d--)nodes.filter(function(n){return n.depth===d;}).forEach(function(n){n.x=n.ch.reduce(function(a,c){return a+nodes[c].x;},0)/n.ch.length;});
+  nodes.forEach(function(n){n.y=34+n.depth*84;});
+  return {nodes:nodes,W:34*2+(leaves.length-1)*40,H:34*2+D*84,kind:kind};
+}
+function subtree(T,id,out){out=out||[];out.push(id);T.nodes[id].ch.forEach(function(c){subtree(T,c,out);});return out;}
+function* advAlgo(id,T){
+  const n=T.nodes.length,st=new Array(n).fill(0),v=new Array(n).fill(null),al=new Array(n).fill(null),be=new Array(n).fill(null),bestc={};
+  let vis=0,exp=0,pr=0,dep=0;const ab=id==='alphabeta';
+  const snap=function(msg,o){return Object.assign({st:st.slice(),v:v.slice(),a:al.slice(),b:be.slice(),pv:[],msg:msg,vis:vis,exp:exp,pr:pr,dep:dep,done:'',cur:-1},o);};
+  const fm=function(x){return x===Infinity?'∞':(x===-Infinity?'-∞':(Math.round(x*100)/100));};
+  function* rec(i,a,b){
+    const nd=T.nodes[i];st[i]=1;vis++;if(nd.depth>dep)dep=nd.depth;
+    if(nd.type==='leaf'){v[i]=nd.val;st[i]=2;yield snap(G('ورقة: قيمتها '+nd.val+'.','Leaf: value '+nd.val+'.'),{cur:i});return nd.val;}
+    exp++;al[i]=ab?a:null;be[i]=ab?b:null;
+    yield snap(G('ندخل عقدة '+(nd.type==='max'?'MAX':nd.type==='min'?'MIN':'Chance')+(ab?' بقيم α = '+fm(a)+'، β = '+fm(b):'')+'.','Enter a '+(nd.type==='max'?'MAX':nd.type==='min'?'MIN':'Chance')+' node'+(ab?' with α = '+fm(a)+', β = '+fm(b):'')+'.'),{cur:i});
+    let res=nd.type==='max'?-Infinity:(nd.type==='min'?Infinity:0);
+    for(let j=0;j<nd.ch.length;j++){
+      const c=nd.ch[j],x=yield* rec(c,a,b);
+      if(nd.type==='max'){if(x>res){res=x;bestc[i]=c;}if(ab&&res>a)a=res;}
+      else if(nd.type==='min'){if(x<res){res=x;bestc[i]=c;}if(ab&&res<b)b=res;}
+      else res+=T.nodes[c].p*x;
+      v[i]=res;if(ab){al[i]=a;be[i]=b;}
+      yield snap(nd.type==='chance'?G('نضيف '+T.nodes[c].p+' × '+x+' → القيمة المتوقعة الجارية = '+fm(res)+'.','Add '+T.nodes[c].p+' × '+x+' → running expected value = '+fm(res)+'.'):G('نحدّث قيمة العقدة إلى '+fm(res)+(ab?' (α = '+fm(a)+'، β = '+fm(b)+')':'')+'.','Update the node value to '+fm(res)+(ab?' (α = '+fm(a)+', β = '+fm(b)+')':'')+'.'),{cur:i});
+      if(ab&&a>=b&&j<nd.ch.length-1){
+        let cnt=0;for(let q=j+1;q<nd.ch.length;q++)subtree(T,nd.ch[q]).forEach(function(z){st[z]=3;cnt++;});pr+=cnt;
+        yield snap(G('قصّ! α = '+fm(a)+' ≥ β = '+fm(b)+': نتجاهل '+(nd.ch.length-1-j)+' فرع/فروع متبقية ('+cnt+' عقدة).','Prune! α = '+fm(a)+' ≥ β = '+fm(b)+': skip the remaining '+(nd.ch.length-1-j)+' branch(es) ('+cnt+' nodes).'),{cur:i});
+        break;
+      }
+    }
+    v[i]=res;st[i]=2;
+    yield snap(G('قيمة العقدة النهائية = '+fm(res)+'.','Final node value = '+fm(res)+'.'),{cur:i});
+    return res;
+  }
+  const val=yield* rec(0,-Infinity,Infinity);
+  const pv=[0];let k=0;while(bestc[k]!==undefined){k=bestc[k];pv.push(k);if(T.nodes[k].type==='chance')break;}
+  if(T.kind==='expectimax'){}
+  yield snap(G('القرار الأفضل عند الجذر: الفرع '+(T.nodes[0].ch.indexOf(bestc[0])+1)+' بقيمة '+fm(val)+(ab?' — قُصّت '+pr+' عقدة.':'.'),'Best decision at the root: branch '+(T.nodes[0].ch.indexOf(bestc[0])+1)+' with value '+fm(val)+(ab?' — '+pr+' nodes pruned.':'.')),{pv:pv,done:'solved',cur:-1,root:val});
+}
+
+/* ---------- بيانات الخوارزميات ---------- */
+const CATS=[
+ {id:'unin',ar:'البحث غير الموجّه',en:'Uninformed Search',ids:['bfs','dfs','dls','ids','ucs','bds']},
+ {id:'inf',ar:'البحث الموجّه',en:'Informed Search',ids:['rbfs','smastar','idastar','astar','gbfs']},
+ {id:'loc',ar:'البحث المحلي',en:'Local Search',ids:['hill','sa','ga','beam','lbeam']},
+ {id:'adv',ar:'البحث التنافسي',en:'Adversarial Search',ids:['minimax','alphabeta','expectimax']}];
+const Q8=['مسألة الملكات الثماني','8-Queens problem'];
+const AL={
+ bfs:{t:'grid',n:['البحث بالعرض','Breadth-First Search'],s:'BFS',ds:['طابور Queue (FIFO)','Queue (FIFO)'],opt:['نعم (أقصر مسار)','Yes (shortest)'],tm:'O(V + E)',sp:'O(V)',
+  d:['يستكشف الشبكة طبقة بعد طبقة بدءاً من S باستخدام طابور (الداخل أولاً يخرج أولاً)، فيصل إلى G بأقصر مسار بعدد الخطوات.','Explores the grid layer by layer from S with a FIFO queue, so it reaches G by a shortest path (fewest steps).']},
+ dfs:{t:'grid',n:['البحث بالعمق','Depth-First Search'],s:'DFS',ds:['مكدس Stack (LIFO)','Stack (LIFO)'],opt:['لا','No'],tm:'O(V + E)',sp:'O(V)',
+  d:['يتعمق في اتجاه واحد قدر الإمكان قبل التراجع باستخدام مكدس. يجد مساراً إن وُجد لكنه لا يضمن الأقصر.','Goes as deep as possible before backtracking, using a stack. Finds a path if one exists but not necessarily the shortest.']},
+ dls:{t:'grid',n:['البحث بالعمق المحدود','Depth-Limited Search'],s:'DLS',ds:['مكدس مع حد عمق L','Stack with depth limit L'],opt:['لا','No'],tm:'O(b^L)',sp:'O(b·L)',par:['limit'],
+  d:['DFS بحدّ أقصى للعمق L: لا يتعمق أبعد من L خطوة، فإن كان الهدف أبعد من L ينتهي بـ cutoff دون إيجاده.','DFS with a depth cap L: never goes deeper than L; if G lies deeper it ends with a cutoff.']},
+ ids:{t:'grid',n:['التعميق التكراري','Iterative Deepening Search'],s:'IDS',ds:['DLS متكرر بحدود 0، 1، 2…','Repeated DLS with limits 0, 1, 2…'],opt:['نعم (تكلفة موحّدة)','Yes (unit costs)'],tm:'O(b^d)',sp:'O(b·d)',
+  d:['يكرر DLS بحدود عمق 0 ثم 1 ثم 2… فيجمع ميزة DFS (ذاكرة قليلة) وميزة BFS (أقصر مسار).','Repeats DLS with limits 0, 1, 2…, combining DFS’s low memory with BFS’s optimality.']},
+ ucs:{t:'grid',n:['البحث بالتكلفة الموحّدة','Uniform-Cost Search'],s:'UCS',ds:['طابور أولوية حسب g','Priority queue by g'],opt:['نعم','Yes'],tm:'O(b^(1+⌊C*/ε⌋))',sp:'O(b^(1+⌊C*/ε⌋))',
+  d:['يوسّع دائماً العقدة ذات أقل تكلفة مسار g من طابور أولوية. تكلفة كل خطوة هنا 1، فيتصرف كـ BFS لكن بطابور أولوية.','Always expands the node with the lowest path cost g from a priority queue. Every step costs 1 here, so it behaves like BFS but with a priority queue.']},
+ bds:{t:'grid',n:['البحث ثنائي الاتجاه','Bidirectional Search'],s:'BDS',ds:['طابوران (أمامي وخلفي)','Two queues (forward & backward)'],opt:['نعم (BFS من الجهتين)','Yes (BFS both ways)'],tm:'O(b^(d/2))',sp:'O(b^(d/2))',
+  d:['يبحث في آن واحد من S نحو G ومن G نحو S ويتوقفان عند التقائهما (ويستمران حتى يضمن الأقصر)، فتقل العقد المستكشفة كثيراً.','Searches from S toward G and from G toward S simultaneously and stops when they meet (continuing until the shortest is guaranteed), greatly reducing explored nodes.']},
+ rbfs:{t:'grid',n:['البحث التعاودي بالأفضل أولاً','Recursive Best-First Search'],s:'RBFS',ds:['تعاود بذاكرة خطية','Recursion, linear memory'],opt:['نعم (heuristic مقبولة)','Yes (admissible h)'],tm:'O(b^d)',sp:'O(b·d)',
+  d:['نسخة تعاودية من Best-First بذاكرة خطية: تحتفظ بـ f للبديل الأفضل وتتراجع حين يتجاوز أفضل خيار هذا الحد، ثم تعيد التوسع لاحقاً عند الحاجة.','A recursive best-first search with linear memory: keeps the f-value of the best alternative and backs up when the current best exceeds it, re-expanding later if needed.']},
+ smastar:{t:'grid',n:['A* المبسّط محدود الذاكرة','Simplified Memory-Bounded A*'],s:'SMA*',ds:['طابور f بذاكرة M عقدة','f-queue with memory M'],opt:['نعم إن كانت M ≥ العمق','Yes if M ≥ depth'],tm:'O(b^d)',sp:'O(M)',par:['mem'],
+  d:['A* بذاكرة محدودة M عقدة: عند امتلاء الذاكرة يحذف أسوأ ورقة (أعلى f) ويحتفظ بقيمتها في أبيها ليعيد توليدها لاحقاً.','A* with a memory budget of M nodes: when memory is full it drops the worst leaf (highest f) and remembers its value in its parent to regenerate later.']},
+ idastar:{t:'grid',n:['IDA* (A* بالتعميق التكراري)','Iterative Deepening A*'],s:'IDA*',ds:['DFS مقيّد بحد f','DFS bounded by f'],opt:['نعم (heuristic مقبولة)','Yes (admissible h)'],tm:'O(b^d)',sp:'O(b·d)',
+  d:['يكرر بحثاً بالعمق مقيداً بحدّ f = g + h، ويرفع الحدّ في كل دورة إلى أصغر f تجاوز الحدّ السابق.','Repeats a depth-first search bounded by f = g + h, raising the bound each round to the smallest f that exceeded the previous one.']},
+ astar:{t:'grid',n:['البحث A*','A* Search'],s:'A*',ds:['طابور أولوية حسب f = g + h','Priority queue by f = g + h'],opt:['نعم (heuristic مقبولة)','Yes (admissible h)'],tm:'O(b^d)',sp:'O(b^d)',
+  d:['يختار العقدة ذات أصغر f = g + h (g التكلفة المقطوعة وh مسافة مانهاتن إلى G). يوجّه البحث نحو G ويبقى مثالياً مع heuristic مقبولة.','Picks the node with the smallest f = g + h (g cost so far, h Manhattan distance to G). It steers toward G and stays optimal with an admissible heuristic.']},
+ gbfs:{t:'grid',n:['البحث الجشع بالأفضل أولاً','Greedy Best-First Search'],s:'GBFS',ds:['طابور أولوية حسب h','Priority queue by h'],opt:['لا','No'],tm:'O(b^m)',sp:'O(b^m)',
+  d:['يختار العقدة ذات أصغر h فقط (الأقرب إلى G تقديرياً) متجاهلاً التكلفة المقطوعة؛ سريع غالباً لكنه لا يضمن أقصر مسار.','Picks the node with the smallest h only (closest to G by estimate), ignoring the cost so far; often fast but not guaranteed shortest.']},
+ hill:{t:'local',n:['تسلّق التل','Hill Climbing'],s:'HC',prob:Q8,par:[],
+  d:['يتحرك دائماً إلى أفضل جار (أعلى fitness) ويتوقف عند قمة محلية لا جار أفضل منها.','Always moves to the best neighbour (highest fitness) and stops at a local maximum where no neighbour is better.']},
+ sa:{t:'local',n:['التلدين المحاكى','Simulated Annealing'],s:'SA',prob:Q8,par:[],
+  d:['يقبل أحياناً حركات أسوأ باحتمال e^(Δ/T) بينما تنخفض الحرارة T تدريجياً، فيستطيع الإفلات من القمم المحلية.','Sometimes accepts worse moves with probability e^(Δ/T) while the temperature T cools down, letting it escape local maxima.']},
+ ga:{t:'local',n:['الخوارزمية الجينية','Genetic Algorithm'],s:'GA',prob:Q8,par:[],
+  d:['جمهرة من الحلول (20 فرداً) تتطور بالانتخاب (tournament) والتزاوج (crossover) والطفرة (mutation) مع نخبوية، جيلاً بعد جيل.','A population of 20 solutions evolves through tournament selection, crossover and mutation with elitism, generation after generation.']},
+ beam:{t:'local',n:['البحث بالحزمة','Beam Search'],s:'Beam',prob:Q8,par:['k'],
+  d:['يبني الحل عموداً بعد عمود ويُبقي أفضل k حالة جزئية فقط في كل مستوى (عرض الحزمة k).','Builds the solution column by column and keeps only the best k partial states per level (beam width k).']},
+ lbeam:{t:'local',n:['البحث المحلي بالحزمة','Local Beam Search'],s:'LBS',prob:Q8,par:['k'],
+  d:['يبدأ من k حالة كاملة عشوائية، يولّد كل جيرانها ثم يُبقي أفضل k من المجموع كله، فتتشارك الحالات المعلومات.','Starts from k random full states, generates all their neighbours and keeps the best k overall, so the states share information.']},
+ minimax:{t:'adv',n:['ميني ماكس','Minimax'],s:'Minimax',par:[],
+  d:['يختار MAX أعلى قيمة وMIN أقل قيمة؛ يفحص الشجرة كاملة بالعمق ويصعّد القيم إلى الجذر.','MAX picks the highest value and MIN the lowest; explores the full tree depth-first and backs values up to the root.']},
+ alphabeta:{t:'adv',n:['القصّ ألفا-بيتا','Alpha-Beta Pruning'],s:'α-β',par:[],
+  d:['نتيجة Minimax نفسها لكنه يقصّ الفروع التي لا تؤثر في القرار عندما α ≥ β، فيفحص عقداً أقل.','The same result as Minimax but it prunes branches that cannot affect the decision when α ≥ β, so it examines fewer nodes.']},
+ expectimax:{t:'adv',n:['إكسبكتيماكس','Expectimax'],s:'Expectimax',par:[],
+  d:['يستبدل عقد MIN بعقد صدفة (Chance): قيمة العقدة = المتوسط المرجّح باحتمالات الأبناء، ويختار MAX أعلى قيمة متوقعة.','Replaces MIN nodes with chance nodes: a node’s value is the probability-weighted average of its children, and MAX picks the highest expected value.']}
 };
+const PSEUDO={
+dls:`function DLS(start, goal, limit):
+    stack = [(start, 0)]; best = {}                  //@init
+    while stack:                                     //@loop
+        (cur, d) = stack.pop()                       //@expand
+        if cur in best and best[cur] <= d: continue  //@expand
+        best[cur] = d                                //@expand
+        if cur == goal: return PATH                  //@found
+        if d < limit:                                //@expand
+            push every neighbour with depth d + 1    //@expand
+        else: cutoff = true                          //@cutoff
+    return cutoff ? CUTOFF : FAILURE                 //@fail`,
+ids:`function IDS(start, goal):
+    for limit = 0, 1, 2, ...:                        //@iter
+        result = DLS(start, goal, limit)             //@visit
+        if result is a path: return it               //@found
+        if result == FAILURE: return FAILURE         //@fail`,
+bds:`function BDS(start, goal):
+    qF = [start]; qB = [goal]                        //@init
+    while qF and qB:                                 //@expand
+        expand one node, alternating the two sides   //@expand
+        for each neighbour n:                        //@expand
+            if the other side has reached n:         //@meet
+                keep the cheapest meeting cost mu    //@meet
+        if depthF + depthB >= mu: stop               //@expand
+    return path(start→meet) + path(meet→goal)        //@found
+    return FAILURE                                   //@fail`,
+idastar:`function IDA*(start, goal):
+    threshold = h(start)                             //@init
+    loop:                                            //@iter
+        run a DFS that expands only nodes with       //@visit
+            f = g + h <= threshold
+        if goal reached: return PATH                 //@found
+        if nothing exceeded threshold: FAILURE       //@fail
+        threshold = smallest f above threshold       //@iter`,
+rbfs:`function RBFS(node, f_limit):
+    if node is goal: return SUCCESS                  //@found
+    successors = expand(node)                        //@expand
+    for s in successors: s.f = max(g(s)+h(s), node.f)  //@expand
+    loop:
+        best, alternative = lowest f, second lowest  //@recurse
+        if best.f > f_limit: return FAILURE, best.f  //@back
+        result, best.f = RBFS(best,                  //@recurse
+                              min(f_limit, alternative))
+        if result != FAILURE: return result          //@found`,
+smastar:`function SMA*(start, goal, M):
+    queue = {start}                                  //@init
+    loop:
+        n = deepest least-f node in queue            //@expand
+        if n is goal: return PATH                    //@found
+        s = next successor of n                      //@expand
+        f(s) = max(f(n), g(s) + h(s))                //@expand
+        if all successors of n are generated:        //@expand
+            back up the min f to n and its parents
+        if memory is full (|nodes| > M):             //@forget
+            delete the worst leaf (highest f) and
+            remember its f in its parent
+        add s to the queue                           //@expand`};
+const CODE_EXTRA={
+ucs:{py:`def ucs(start, goal):
+    open = [(0, start)]                       #@init
+    g = {start: 0}; parent = {start: None}    #@init
+    while open:                               #@pop
+        cost, cur = heappop(open)             #@pop
+        if cost > g[cur]: continue            #@pop
+        if cur == goal:                       #@found
+            return build_path(parent, goal)   #@found
+        for nb in neighbors(cur):             #@push
+            ng = g[cur] + 1                   #@push
+            if ng < g.get(nb, INF):           #@push
+                g[nb] = ng; parent[nb] = cur  #@push
+                heappush(open, (ng, nb))      #@push
+    return None                               #@fail`},
+gbfs:{py:`def gbfs(start, goal):
+    open = [(h(start), start)]                #@init
+    parent = {start: None}                    #@init
+    closed = set()                            #@init
+    while open:                               #@pop
+        _, cur = heappop(open)                #@pop
+        if cur in closed: continue            #@pop
+        closed.add(cur)                       #@pop
+        if cur == goal:                       #@found
+            return build_path(parent, goal)   #@found
+        for nb in neighbors(cur):             #@push
+            if nb not in parent:              #@push
+                parent[nb] = cur              #@push
+                heappush(open, (h(nb), nb))   #@push
+    return None                               #@fail`}};
 const CODE={
 bfs:{py:`def bfs(start, goal):
     queue = deque([start])                    #@init
@@ -3815,170 +4516,706 @@ cpp:`vector<int> astar(int start, int goal) {
     return {};                                                 //@fail
 }`}
 };
-function codeLines(k,l){return CODE[k][l].split('\n').map(function(t){const m=t.match(/\s*(?:#|\/\/)@(\w+)\s*$/);return m?{t:t.slice(0,m.index),tag:m[1]}:{t:t,tag:''};});}
+function codeLangs(id){const o={};if(CODE[id])Object.keys(CODE[id]).forEach(function(k){o[k]=CODE[id][k];});if(CODE_EXTRA[id])Object.keys(CODE_EXTRA[id]).forEach(function(k){o[k]=CODE_EXTRA[id][k];});if(PSEUDO[id])o.pseudo=PSEUDO[id];return o;}
+function codeLines(src){return src.split('\n').map(function(t){const m=t.match(/\s*(?:#|\/\/)@([\w,]+)\s*$/);return m?{t:t.slice(0,m.index),tag:m[1]}:{t:t,tag:''};});}
 
-/* ---------- الجدران ---------- */
-const PRE={
- empty:function(){W.clear();},
- barrier:function(){W.clear();for(let r=0;r<R;r++){if(r!==2)W.add(r*C+5);if(r!==6)W.add(r*C+8);}},
- trap:function(){W.clear();for(let c=5;c<=9;c++){W.add(2*C+c);W.add(6*C+c);}for(let r=2;r<=6;r++)W.add(r*C+9);},
- random:function(){W.clear();for(let k=0;k<R*C;k++)if(k!==START&&k!==GOAL&&Math.random()<0.26)W.add(k);}
-};
-function stop(){if(timer){clearInterval(timer);timer=null;}}
-function rebuild(){stop();ST=run(AK);I=0;if(!box.hidden)paint();}
-function toggleWall(k,mode){if(k===START||k===GOAL)return;if(mode)W.add(k);else W.delete(k);}
+/* ---------- حالة الصفحة ---------- */
+let N=15,WALL=new Uint8Array(MAXN*MAXN),SC={r:0,c:7},GC={r:14,c:7},sMoved=false,gMoved=false;
+let AK='bfs',SP=6,TOOL='wall',LG='py',OPENC={unin:true},PRM={limit:null,mem:null,k:4},SEED=7;
+const wallAt=function(r,c){return WALL[r*MAXN+c]===1;};
+const kOf=function(p){return p.r*N+p.c;};
+const defS=function(){return {r:0,c:N>>1};},defG=function(){return {r:N-1,c:N>>1};};
+const manh=function(){return Math.abs(SC.r-GC.r)+Math.abs(SC.c-GC.c);};
+const autoLimit=function(){return manh()+6;},autoMem=function(){return Math.max(30,manh()*2+16);};
+const par=function(){return {limit:PRM.limit!==null?PRM.limit:autoLimit(),mem:PRM.mem!==null?PRM.mem:autoMem(),k:PRM.k};};
+const ctxNow=function(){return {N:N,S:kOf(SC),G:kOf(GC),wall:wallAt,p:par()};};
 
-/* ---------- الرسم ---------- */
-function paint(){
-  const s=ST[I],cells=box.querySelectorAll('.gr-cell');
-  const op=new Set(s.open),cl=new Set(s.closed),nb=new Set(s.nb),pa=new Set(s.path);
-  cells.forEach(function(el,k){
-    let c='gr-cell';
-    if(W.has(k))c+=' wall';else{if(cl.has(k))c+=' closed';if(op.has(k))c+=' open';if(nb.has(k))c+=' nb';if(pa.has(k))c+=' path';if(k===s.cur)c+=' cur';}
-    if(k===START)c+=' start';if(k===GOAL)c+=' goal';
-    el.className=c;
-    el.textContent=k===START?'S':k===GOAL?'G':(AK==='astar'&&s.fm&&s.fm[k]!==undefined&&op.has(k)?s.fm[k]:'');
+/* ---------- المشغّل (Player): خطوات كسولة + تاريخ للرجوع ---------- */
+const PL={hist:[],idx:-1,gen:null,end:false,playing:false,timer:null,time:0,turbo:false,tree:null,err:''};
+let BOARD=new Uint8Array(N*N),BLAB=new Array(N*N).fill(''),CELLS=[],curCells=[],D={};
+function createGen(){
+  const t=AL[AK].t;
+  if(t==='grid')return gridAlgo(AK,ctxNow());
+  if(t==='local')return localAlgo(AK,SEED,par());
+  return advAlgo(AK,PL.tree);
+}
+function stopPlay(){if(PL.timer){clearTimeout(PL.timer);PL.timer=null;}PL.playing=false;PL.turbo=false;}
+function plReset(keepMsg){
+  stopPlay();PL.hist=[];PL.idx=-1;PL.gen=null;PL.end=false;PL.time=0;PL.err='';
+  if(AL[AK].t==='grid'){BOARD=new Uint8Array(N*N);BLAB=new Array(N*N).fill('');curCells=[];for(let k=0;k<N*N;k++)paintCell(k);}
+  else if(AL[AK].t==='local')renderLocal(null);else renderAdv(null);
+  refresh(null,keepMsg);
+}
+function applyGrid(st,dir){
+  const old=curCells;curCells=[];
+  st.ch.forEach(function(e){BOARD[e[0]]=dir>0?e[1]:e[2];});
+  st.lb.forEach(function(e){BLAB[e[0]]=dir>0?e[1]:e[2];});
+  const touched=new Set(old);st.ch.forEach(function(e){touched.add(e[0]);});st.lb.forEach(function(e){touched.add(e[0]);});
+  if(dir>0)curCells=st.cur.slice();else{const pv=PL.hist[PL.idx];curCells=pv?pv.cur.slice():[];}
+  curCells.forEach(function(k){touched.add(k);});
+  touched.forEach(paintCell);
+}
+function plNext(){
+  if(PL.idx<PL.hist.length-1){PL.idx++;showStep(PL.hist[PL.idx],1);return true;}
+  if(PL.end)return false;
+  if(!PL.gen){PL.gen=createGen();}
+  const t0=performance.now();let r;
+  try{r=PL.gen.next();}catch(e){PL.end=true;PL.err=String(e&&e.message||e);console.error(e);refresh(PL.hist[PL.idx]);return false;}
+  PL.time+=performance.now()-t0;
+  if(r.done){PL.end=true;return false;}
+  let st=r.value;PL.hist.push(st);PL.idx++;if(st.done)PL.end=true;
+  if(PL.hist.length>=MAXH&&!st.done){const f=Object.assign({},st,{ch:[],lb:[],cur:[],done:'limit',msg:G('توقّفت المحاكاة عند الحد الأقصى للعرض ('+MAXH+' خطوة).','Simulation stopped at the display cap ('+MAXH+' steps).')});PL.hist.push(f);PL.idx++;PL.end=true;st=f;}
+  showStep(st,1);return true;
+}
+function plPrev(){if(PL.idx<0)return false;const st=PL.hist[PL.idx];PL.idx--;showStep(st,-1);return true;}
+function showStep(st,dir){
+  const t=AL[AK].t;
+  if(t==='grid')applyGrid(st,dir);
+  else{const cur=dir>0?st:PL.hist[PL.idx];if(t==='local')renderLocal(cur||null);else renderAdv(cur||null);}
+  refresh(PL.idx>=0?PL.hist[PL.idx]:null);
+}
+const SPD=[[900,1],[650,1],[450,1],[300,1],[200,1],[120,1],[70,1],[36,1],[16,2],[16,6]];
+function tick(){
+  if(!PL.playing)return;
+  const sp=SPD[SP-1];let moved=false;
+  for(let i=0;i<sp[1];i++){if(plNext())moved=true;else break;}
+  if(!moved||(PL.end&&PL.idx>=PL.hist.length-1)){stopPlay();refresh(PL.hist[PL.idx]||null,true);return;}
+  PL.timer=setTimeout(tick,sp[0]);
+}
+function startPlay(fromStart){
+  if(fromStart)plReset(true);
+  if(PL.end&&PL.idx>=PL.hist.length-1)return;
+  PL.playing=true;refresh(PL.hist[PL.idx]);PL.timer=setTimeout(tick,0);
+}
+function skipEnd(){
+  stopPlay();PL.turbo=true;PL.playing=true;
+  (function chunk(){if(!PL.turbo){return;}let n=0;while(n<1500&&plNext())n++;
+    if(PL.end&&PL.idx>=PL.hist.length-1){stopPlay();refresh(PL.hist[PL.idx]);return;}
+    refresh(PL.hist[PL.idx]);PL.timer=setTimeout(chunk,0);})();
+}
+
+/* ---------- الرسم: خلايا الشبكة ---------- */
+const SCL=['','open','closed','openb','closedb','path','forg'];
+function paintCell(k){
+  const el=CELLS[k];if(!el)return;
+  const r=(k/N)|0,c=k%N,isS=r===SC.r&&c===SC.c,isG=r===GC.r&&c===GC.c,w=wallAt(r,c);
+  let cl='gr-cell';
+  if(w)cl+=' wall';else{const s=BOARD[k];if(s)cl+=' '+SCL[s];if(curCells.indexOf(k)>=0)cl+=' cur';}
+  if(isS)cl+=' start';if(isG)cl+=' goal';
+  if(el.className!==cl)el.className=cl;
+  const t=isS?'S':(isG?'G':(w?'':BLAB[k]));
+  if(el.textContent!==t)el.textContent=t;
+}
+function paintAll(){for(let k=0;k<N*N;k++)paintCell(k);}
+function buildGrid(){
+  D.grid.textContent='';D.grid.style.gridTemplateColumns='repeat('+N+',var(--gcell))';CELLS=[];
+  const fr=document.createDocumentFragment();
+  for(let k=0;k<N*N;k++){const e=h('div','gr-cell');e.dataset.k=k;CELLS.push(e);fr.appendChild(e);}
+  D.grid.appendChild(fr);BOARD=new Uint8Array(N*N);BLAB=new Array(N*N).fill('');curCells=[];paintAll();
+  if(D.sizeOut)D.sizeOut.textContent=N+' × '+N;
+}
+
+/* ---------- تحرير مساحة العمل ---------- */
+let drag=null,tipT=null;
+function tip(msg){if(!D.tip)return;D.tip.textContent=msg;clearTimeout(tipT);tipT=setTimeout(function(){D.tip.textContent='';},3500);}
+function editDone(cells){
+  syncParams();
+  if(PL.idx>=0||PL.playing||PL.hist.length){plReset(true);}
+  else{cells.forEach(paintCell);refresh(null,true);}
+}
+function placeS(r,c){
+  if(r===GC.r&&c===GC.c){tip(G('لا يمكن وضع البداية والهدف في نفس الخلية.','Start and goal cannot be in the same cell.'));return;}
+  if(r===SC.r&&c===SC.c)return;
+  const old=kOf(SC);WALL[r*MAXN+c]=0;SC={r:r,c:c};sMoved=true;editDone([old,kOf(SC)]);
+}
+function placeG(r,c){
+  if(r===SC.r&&c===SC.c){tip(G('لا يمكن وضع البداية والهدف في نفس الخلية.','Start and goal cannot be in the same cell.'));return;}
+  if(r===GC.r&&c===GC.c)return;
+  const old=kOf(GC);WALL[r*MAXN+c]=0;GC={r:r,c:c};gMoved=true;editDone([old,kOf(GC)]);
+}
+function setWall(r,c,on){
+  if((r===SC.r&&c===SC.c)||(r===GC.r&&c===GC.c))return;
+  const v=on?1:0;if(WALL[r*MAXN+c]===v)return;WALL[r*MAXN+c]=v;editDone([r*N+c]);
+}
+function beginEdit(k){
+  const r=(k/N)|0,c=k%N;
+  if(TOOL==='start'&&r===GC.r&&c===GC.c){tip(G('لا يمكن وضع البداية والهدف في نفس الخلية.','Start and goal cannot be in the same cell.'));drag={type:'none'};return;}
+  if(TOOL==='goal'&&r===SC.r&&c===SC.c){tip(G('لا يمكن وضع البداية والهدف في نفس الخلية.','Start and goal cannot be in the same cell.'));drag={type:'none'};return;}
+  if(r===SC.r&&c===SC.c){drag={type:'S'};return;}
+  if(r===GC.r&&c===GC.c){drag={type:'G'};return;}
+  if(TOOL==='start'){placeS(r,c);drag={type:'none'};return;}
+  if(TOOL==='goal'){placeG(r,c);drag={type:'none'};return;}
+  const on=TOOL==='wall';drag={type:'paint',on:on};setWall(r,c,on);
+}
+function moveEdit(k){
+  if(!drag||k<0)return;const r=(k/N)|0,c=k%N;
+  if(drag.type==='S')placeS(r,c);else if(drag.type==='G')placeG(r,c);else if(drag.type==='paint')setWall(r,c,drag.on);
+}
+function cellK(e){const t=e.target&&e.target.closest?e.target.closest('.gr-cell'):null;return t?+t.dataset.k:-1;}
+function bindGrid(){
+  let touchK=-1;
+  D.grid.addEventListener('pointerdown',function(e){
+    const k=cellK(e);if(k<0)return;
+    if(e.pointerType==='touch'){touchK=k;return;}
+    if(e.pointerType==='mouse'&&e.button!==0)return;
+    e.preventDefault();beginEdit(k);
   });
-  const stl=$('#grStats');stl.textContent='';
-  [G('خطوة ','Step ')+(I+1)+' / '+ST.length,G('عقد مزارة: ','Visited: ')+s.closed.length,G('الحدود: ','Frontier: ')+s.open.length,
-   G('طول المسار: ','Path length: ')+(s.path.length?s.path.length-1:'—')].forEach(function(t){stl.appendChild(h('span','',t));});
-  const fr=$('#grFront');fr.textContent='';
-  let list=s.open.slice();if(AK==='dfs')list.reverse();
-  list.slice(0,14).forEach(function(k,i){const c=h('code','',nm(k)+(AK==='astar'&&s.fm&&s.fm[k]!==undefined?' f='+s.fm[k]:''));fr.appendChild(c);});
-  if(list.length>14)fr.appendChild(h('code','','… +'+(list.length-14)));
-  if(!list.length)fr.appendChild(h('code','','∅'));
-  const m=$('#grMsg');m.textContent=s.msg;m.style.borderColor=s.done==='found'?'#3fae6a':(s.done==='fail'?'#e4572e':'');
-  box.querySelectorAll('.gr-code div').forEach(function(d){d.classList.toggle('on',!!s.line&&d.dataset.tag===s.line);});
-  $('#grPrev').disabled=I===0;$('#grNext').disabled=I>=ST.length-1;
-  $('#grPlay').textContent=timer?G('إيقاف مؤقت','Pause'):G('تشغيل','Play');
+  D.grid.addEventListener('pointermove',function(e){
+    if(!drag||e.pointerType==='touch')return;
+    const el=document.elementFromPoint(e.clientX,e.clientY);const t=el&&el.closest?el.closest('.gr-cell'):null;if(t&&D.grid.contains(t))moveEdit(+t.dataset.k);
+  });
+  D.grid.addEventListener('pointerup',function(e){
+    if(e.pointerType==='touch'){const k=cellK(e);if(k>=0&&k===touchK){beginEdit(k);}touchK=-1;}
+    drag=null;
+  });
+  D.grid.addEventListener('pointercancel',function(){touchK=-1;drag=null;});
+  D.grid.addEventListener('pointerleave',function(e){if(e.pointerType!=='touch'&&e.buttons===0)drag=null;});
+  window.addEventListener('pointerup',function(){drag=null;});
 }
-function play(){
-  if(timer){stop();paint();return;}
-  if(I>=ST.length-1)I=0;
-  timer=setInterval(function(){if(I>=ST.length-1){stop();paint();return;}I++;paint();},760-SP*65);paint();
+function clearWalls(){WALL.fill(0);plReset(true);paintAll();}
+function resetGrid(){WALL.fill(0);sMoved=false;gMoved=false;SC=defS();GC=defG();syncParams();plReset(true);paintAll();}
+function makeMaze(){
+  WALL.fill(0);
+  for(let r=0;r<N;r++)for(let c=0;c<N;c++)WALL[r*MAXN+c]=1;
+  const vis=new Uint8Array(MAXN*MAXN),st=[[0,0]];vis[0]=1;WALL[0]=0;
+  while(st.length){
+    const cur=st[st.length-1],opts=[];
+    [[0,2],[2,0],[0,-2],[-2,0]].forEach(function(d){const r=cur[0]+d[0],c=cur[1]+d[1];if(r>=0&&r<N&&c>=0&&c<N&&!vis[r*MAXN+c])opts.push(d);});
+    if(!opts.length){st.pop();continue;}
+    const d=opts[Math.floor(Math.random()*opts.length)],r=cur[0]+d[0],c=cur[1]+d[1];
+    vis[r*MAXN+c]=1;WALL[r*MAXN+c]=0;WALL[(cur[0]+d[0]/2)*MAXN+(cur[1]+d[1]/2)]=0;st.push([r,c]);
+  }
+  for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(WALL[r*MAXN+c]===1&&((r%2===1&&c%2===0)||(r%2===0&&c%2===1))&&Math.random()<0.1)WALL[r*MAXN+c]=0;   /* حلقات إضافية لتعدد المسارات */
+  [SC,GC].forEach(function(p){
+    WALL[p.r*MAXN+p.c]=0;const rr=p.r-(p.r%2),cc=p.c-(p.c%2);
+    for(let r=Math.min(p.r,rr);r<=Math.max(p.r,rr);r++)WALL[r*MAXN+p.c]=0;
+    for(let c=Math.min(p.c,cc);c<=Math.max(p.c,cc);c++)WALL[rr*MAXN+c]=0;
+  });
+  plReset(true);paintAll();
+}
+function setN(n){
+  stopPlay();N=n;
+  const inb=function(p){return p.r<N&&p.c<N;};
+  if(!sMoved||!inb(SC)){SC=defS();sMoved=false;}
+  if(!gMoved||!inb(GC)){GC=defG();gMoved=false;}
+  if(SC.r===GC.r&&SC.c===GC.c){GC=defG();gMoved=false;}
+  WALL[SC.r*MAXN+SC.c]=0;WALL[GC.r*MAXN+GC.c]=0;
+  buildGrid();syncParams();plReset(true);
 }
 
+/* ---------- البحث المحلي والتنافسي: الرسم ---------- */
+/* ---------- لوحة الملكات (SVG): خطوط الهجوم + حركة آخر ملكة ---------- */
+function renderBoardSvg(b,bad,st){
+  const C=36,M=22,S=C*QN+M*2,NS='http://www.w3.org/2000/svg';
+  const cx=function(c){return M+c*C+C/2;},cy=function(r){return M+r*C+C/2;};
+  const prev=st&&PL.idx>0?PL.hist[PL.idx-1]:null,pb=prev?prev.board:null;
+  let mv=-1;
+  if(pb&&pb.length===QN&&b.length===QN){let n=0,k=-1;for(let c=0;c<QN;c++)if(pb[c]!==b[c]){n++;k=c;}if(n===1)mv=k;}
+  let o='<svg viewBox="0 0 '+S+' '+(S+22)+'" role="img" aria-label="'+G('لوحة الملكات الثماني','8-queens board')+'">';
+  for(let r=0;r<QN;r++)for(let c=0;c<QN;c++)o+='<rect x="'+(M+c*C)+'" y="'+(M+r*C)+'" width="'+C+'" height="'+C+'" fill="'+((r+c)%2?'var(--surface2)':'var(--surface)')+'"/>';
+  o+='<rect x="'+M+'" y="'+M+'" width="'+C*QN+'" height="'+C*QN+'" fill="none" stroke="var(--line)" stroke-width="2"/>';
+  for(let i=0;i<QN;i++)o+='<text x="'+cx(i)+'" y="'+(M-7)+'" text-anchor="middle">'+i+'</text><text x="'+(M-8)+'" y="'+(cy(i)+4)+'" text-anchor="middle">'+i+'</text>';
+  /* خطوط الهجوم */
+  let pairs=0;
+  for(let i=0;i<b.length;i++)for(let j=i+1;j<b.length;j++)if(b[i]===b[j]||Math.abs(b[i]-b[j])===j-i){pairs++;
+    o+='<line x1="'+cx(i)+'" y1="'+cy(b[i])+'" x2="'+cx(j)+'" y2="'+cy(b[j])+'" stroke="var(--st-swap)" stroke-width="2.5" stroke-linecap="round" opacity=".55"/>';}
+  /* حركة الملكة الأخيرة */
+  if(mv>=0){o+='<line x1="'+cx(mv)+'" y1="'+cy(pb[mv])+'" x2="'+cx(mv)+'" y2="'+cy(b[mv])+'" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="4 3"/>'+
+    '<circle cx="'+cx(mv)+'" cy="'+cy(pb[mv])+'" r="'+(C*0.3)+'" fill="none" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="3 3"/>'+
+    '<circle cx="'+cx(mv)+'" cy="'+cy(b[mv])+'" r="'+(C*0.45)+'" fill="none" stroke="var(--ink)" stroke-width="2"/>';}
+  /* الملكات */
+  for(let c=0;c<b.length;c++){const isBad=bad.has(c);
+    o+='<circle cx="'+cx(c)+'" cy="'+cy(b[c])+'" r="'+(C*0.36)+'" fill="'+(isBad?'var(--st-swap)':'var(--st-found)')+'" opacity=".22"/>'+
+       '<text x="'+cx(c)+'" y="'+(cy(b[c])+C*0.24)+'" text-anchor="middle" style="font-size:'+(C*0.7)+'px;fill:'+(isBad?'var(--st-swap)':'var(--st-found)')+';font-family:inherit">♛</text>';}
+  const cap=!st?'':(b.length<QN?G('ملكات موضوعة: ','queens placed: ')+b.length+' / '+QN+' — '+G('أزواج متهاجمة: ','attacking pairs: ')+pairs:G('أزواج متهاجمة: ','attacking pairs: ')+pairs+(pairs===0?' ✔':''));
+  o+='<text class="bd-cap" x="'+(S/2)+'" y="'+(S+14)+'" text-anchor="middle">'+cap+'</text></svg>';
+  D.lsBoard.innerHTML=o;
+}
+function renderLocal(st){
+  const b=st?st.board:[],bad=new Set();
+  for(let i=0;i<b.length;i++)for(let j=0;j<b.length;j++)if(i!==j&&(b[i]===b[j]||Math.abs(b[i]-b[j])===Math.abs(i-j)))bad.add(i);
+  renderBoardSvg(b,bad,st);
+  if(D.hc)renderLocalViz(st);
+  D.lsList.textContent='';
+  if(st)st.list.forEach(function(it){
+    const row=h('div','ls-row');if(it.t)row.appendChild(h('b','',it.t));
+    row.appendChild(h('span','ls-s',it.s.length?it.s.join(' '):'—'));row.appendChild(h('span','ls-f','fitness '+it.f+'/'+QMAX));D.lsList.appendChild(row);});
+}
+
+/* ---------- البحث المحلي: عرض بالمنحنيات والأعمدة بدل لوحة الملكات ---------- */
+function hcInfo(st,key){if(!st||!st.info)return null;for(let i=0;i<st.info.length;i++)if(st.info[i][1]===key)return st.info[i][2];return null;}
+function hcSvgOpen(lbl){return '<svg viewBox="0 0 360 170" role="img" aria-label="'+lbl+'">';}
+const HC={W:360,H:170,L:30,R:10,T:14,B:28};
+function hcLine(series,o){
+  const pw=HC.W-HC.L-HC.R,ph=HC.H-HC.T-HC.B,lo=o.lo,hi=o.hi,mx=o.maxX;
+  const X=function(i){return HC.L+i/mx*pw;},Y=function(f){return HC.T+(1-(f-lo)/(hi-lo))*ph;};
+  let a=hcSvgOpen(o.label);
+  const step=o.step||4;
+  for(let f=Math.ceil(lo/step)*step;f<=hi+1e-9;f+=step)a+='<line x1="'+HC.L+'" x2="'+(HC.W-HC.R)+'" y1="'+Y(f)+'" y2="'+Y(f)+'" stroke="var(--line)" stroke-width="0.6"/><text x="'+(HC.L-4)+'" y="'+(Y(f)+3)+'" text-anchor="end">'+(o.fmt?o.fmt(f):f)+'</text>';
+  if(o.top)a+='<line x1="'+HC.L+'" x2="'+(HC.W-HC.R)+'" y1="'+Y(o.top)+'" y2="'+Y(o.top)+'" stroke="var(--st-found)" stroke-width="1.2" stroke-dasharray="5 3"/><text x="'+(HC.W-HC.R)+'" y="'+(Y(o.top)-3)+'" text-anchor="end">'+o.topLabel+'</text>';
+  series.forEach(function(se){
+    if(!se.pts.length)return;
+    a+='<polyline fill="none" stroke="'+se.color+'" stroke-width="'+(se.w||2)+'"'+(se.dash?' stroke-dasharray="4 3"':'')+' stroke-linejoin="round" points="'+se.pts.map(function(q){return X(q[0])+','+Y(q[1]);}).join(' ')+'"/>';
+    if(se.dots&&se.pts.length<=60)se.pts.forEach(function(q,i){if(i<se.pts.length-1)a+='<circle cx="'+X(q[0])+'" cy="'+Y(q[1])+'" r="2.5" fill="'+se.color+'"/>';});
+  });
+  const m=o.marker;
+  if(m){const mx0=X(m.x),my=Y(m.y);a+='<circle cx="'+mx0+'" cy="'+my+'" r="7" fill="'+m.color+'" stroke="var(--ink)" stroke-width="1.5"/>';
+    if(m.text)a+='<text class="hc-b" x="'+Math.min(Math.max(mx0,HC.L+30),HC.W-HC.R-30)+'" y="'+(my<HC.T+22?my+20:my-11)+'" text-anchor="middle">'+m.text+'</text>';}
+  a+='<text x="'+HC.L+'" y="'+(HC.H-14)+'" text-anchor="middle">0</text><text x="'+(HC.W-HC.R)+'" y="'+(HC.H-14)+'" text-anchor="end">'+mx+'</text>';
+  a+='<text x="'+(HC.L+pw/2)+'" y="'+(HC.H-3)+'" text-anchor="middle">'+o.xlab+'</text></svg>';
+  return a;
+}
+function hcBars(items,o){
+  const pw=HC.W-HC.L-HC.R,ph=HC.H-HC.T-HC.B,lo=o.lo,hi=QMAX,n=items.length,bw=pw/Math.max(n,1);
+  const Y=function(f){return HC.T+(1-(f-lo)/(hi-lo))*ph;};
+  let b=hcSvgOpen(o.label);
+  for(let f=Math.ceil(lo/4)*4;f<=hi;f+=4)b+='<line x1="'+HC.L+'" x2="'+(HC.W-HC.R)+'" y1="'+Y(f)+'" y2="'+Y(f)+'" stroke="var(--line)" stroke-width="0.6"/><text x="'+(HC.L-4)+'" y="'+(Y(f)+3)+'" text-anchor="end">'+f+'</text>';
+  b+='<line x1="'+HC.L+'" x2="'+(HC.W-HC.R)+'" y1="'+Y(hi)+'" y2="'+Y(hi)+'" stroke="var(--st-found)" stroke-width="1.2" stroke-dasharray="5 3"/>';
+  items.forEach(function(it,i){const x=HC.L+i*bw,y=Y(Math.max(it.v,lo));
+    b+='<rect x="'+(x+bw*0.15)+'" y="'+y+'" width="'+(bw*0.7)+'" height="'+(HC.T+ph-y)+'" rx="2" fill="'+(it.best?'var(--st-found)':'var(--muted)')+'"/>';
+    b+='<text x="'+(x+bw/2)+'" y="'+(y-3)+'" text-anchor="middle"'+(it.best?' class="hc-b"':'')+'>'+it.v+'</text><text x="'+(x+bw/2)+'" y="'+(HC.T+ph+12)+'" text-anchor="middle">'+it.l+'</text>';});
+  if(o.avg!==undefined&&o.avg!==null)b+='<line x1="'+HC.L+'" x2="'+(HC.W-HC.R)+'" y1="'+Y(o.avg)+'" y2="'+Y(o.avg)+'" stroke="var(--st-swap)" stroke-width="1.5" stroke-dasharray="4 3"/><text class="hc-b" x="'+(HC.W-HC.R)+'" y="'+(Y(o.avg)-3)+'" text-anchor="end">'+G('المتوسط ','avg ')+o.avg+'</text>';
+  b+='<text x="'+(HC.L+pw/2)+'" y="'+(HC.H-3)+'" text-anchor="middle">'+o.xlab+'</text></svg>';
+  return b;
+}
+function hcNeigh(st){
+  const pw=HC.W-HC.L-HC.R,ph=HC.H-HC.T-HC.B,ref=st.nbRef,vals=st.nbf,cnt={};
+  vals.forEach(function(v){cnt[v]=(cnt[v]||0)+1;});
+  const f0=Math.max(0,Math.min(Math.min.apply(null,vals),ref)-1),f1=Math.min(QMAX,Math.max(Math.max.apply(null,vals),ref)+1);
+  const nb=f1-f0+1,bw=pw/nb;let mc=1;for(const k in cnt)if(cnt[k]>mc)mc=cnt[k];
+  const BX=function(f){return HC.L+(f-f0)*bw;},BY=function(c){return HC.T+(1-c/mc)*ph;};
+  let b=hcSvgOpen(G('توزيع fitness للجيران','Neighbour fitness distribution'));
+  b+='<line x1="'+HC.L+'" x2="'+(HC.W-HC.R)+'" y1="'+(HC.T+ph)+'" y2="'+(HC.T+ph)+'" stroke="var(--line)"/>';
+  for(let f=f0;f<=f1;f++){
+    const c=cnt[f]||0,x=BX(f);
+    b+='<text x="'+(x+bw/2)+'" y="'+(HC.T+ph+12)+'" text-anchor="middle">'+f+'</text>';
+    if(!c)continue;
+    const col=f>ref?'var(--st-found)':(f===ref?'var(--muted)':'var(--line)'),hit=st.pick!==undefined&&f===st.pick;
+    b+='<rect x="'+(x+bw*0.12)+'" y="'+BY(c)+'" width="'+(bw*0.76)+'" height="'+(HC.T+ph-BY(c))+'" fill="'+col+'"'+(hit?' stroke="var(--ink)" stroke-width="2"':'')+' rx="2"/>';
+    b+='<text x="'+(x+bw/2)+'" y="'+(BY(c)-3)+'" text-anchor="middle"'+(hit?' class="hc-b"':'')+'>'+c+'</text>';
+  }
+  const rx=BX(ref)+bw/2;
+  b+='<line x1="'+rx+'" x2="'+rx+'" y1="'+(HC.T-4)+'" y2="'+(HC.T+ph)+'" stroke="var(--st-swap)" stroke-width="1.5" stroke-dasharray="4 3"/><text class="hc-b" x="'+rx+'" y="'+(HC.T-4)+'" text-anchor="'+(rx>HC.W/2?'end':'start')+'">'+G('الحالية ','current ')+ref+'</text>';
+  b+='<text x="'+(HC.L+pw/2)+'" y="'+(HC.H-3)+'" text-anchor="middle">fitness</text></svg>';
+  return b;
+}
+function renderLocalViz(st){
+  const hist=PL.hist.slice(0,PL.idx+1);
+  if(!st||!hist.length){D.hc.textContent='';return;}
+  const id=AK,last=hist[hist.length-1];
+  const card=function(t,svg){return '<div class="hc-card"><h4>'+t+'</h4>'+svg+'</div>';};
+  /* --- المنحنى الأول: تطور fitness --- */
+  const key=id==='beam'?'best':'fit';
+  const main=hist.filter(function(x){return !(id==='beam'&&x.iter===0);}).map(function(x){return [x.iter,x[key]];});
+  const series=[{pts:main,color:'var(--st-found)',dots:true}];
+  if(id==='sa')series.push({pts:hist.map(function(x){return [x.iter,x.best];}),color:'var(--muted)',dash:true,w:1.5});
+  if(id==='ga')series.push({pts:hist.map(function(x){return [x.iter,parseFloat(hcInfo(x,'Average'))||0];}),color:'var(--st-swap)',dash:true,w:1.5});
+  const all=[];series.forEach(function(se){se.pts.forEach(function(q){all.push(q[1]);});});
+  const lo=Math.max(0,Math.min(12,(all.length?Math.min.apply(null,all):QMAX-2)-2));
+  const mx=Math.max(id==='beam'?QN:6,last.iter+1);
+  const lv=main.length?main[main.length-1]:[0,lo];
+  const stuck=st.done==='stuck'||st.done==='fail'||st.done==='cooled'||st.done==='limit',solved=st.done==='solved';
+  const mk={x:lv[0],y:lv[1],color:stuck?'var(--st-swap)':'var(--st-found)',text:solved?G('الحل','solved'):(st.done==='stuck'?G('قمة محلية','local max'):(stuck?G('توقّف','stopped'):''))};
+  const ttl={hill:G('صعود التل: fitness الحالة عبر الخطوات','Climbing the hill: fitness over the steps'),
+    sa:G('fitness الحالية (أخضر) وأفضل ما وُجد (رمادي)','Current fitness (green) and best found (grey)'),
+    ga:G('أفضل فرد (أخضر) ومتوسط الجمهرة (متقطع) في كل جيل','Best individual (green) and population average (dashed) per generation'),
+    beam:G('أفضل حالة في الحزمة عند كل مستوى (عمود)','Best state in the beam at each level (column)'),
+    lbeam:G('أفضل حالة بين الحالات الـ k عبر التكرارات','Best of the k states over the iterations')}[id];
+  const xl={ga:G('الجيل','generation'),beam:G('المستوى (عدد الملكات)','level (queens placed)')}[id]||G('رقم الخطوة (التكرار)','step (iteration)');
+  const c1=hcLine(series,{lo:lo,hi:QMAX,maxX:mx,top:QMAX,topLabel:G('القمة = 28','peak = 28'),marker:mk,xlab:xl,label:ttl});
+  /* --- الرسم الثاني حسب الخوارزمية --- */
+  let t2='',c2='';
+  if(id==='hill'&&st.nbf){
+    const better=st.nbf.filter(function(v){return v>st.nbRef;}).length;
+    t2=G('الجيران ('+st.nbf.length+'): '+better+' منهم أفضل من الحالية'+(st.pick!==undefined?' — اختيرت أعلى قيمة ('+st.pick+')':''),'Neighbours ('+st.nbf.length+'): '+better+' better than current'+(st.pick!==undefined?' — the highest ('+st.pick+') was chosen':''));
+    c2=hcNeigh(st);
+  }else if(id==='sa'){
+    const Tn=parseFloat(hcInfo(st,'T'))||0,d=hcInfo(st,'Δ'),pp=hcInfo(st,'p');
+    t2=G('درجة الحرارة T تبرد تدريجياً'+(d!==null?' — Δ = '+d+'، احتمال القبول '+pp:''),'Temperature T cools down'+(d!==null?' — Δ = '+d+', accept prob. '+pp:''));
+    c2=hcLine([{pts:hist.map(function(x){return [x.iter,parseFloat(hcInfo(x,'T'))||0];}),color:'var(--st-swap)'}],{lo:0,hi:3,maxX:mx,step:1,fmt:function(f){return f;},marker:{x:last.iter,y:Tn,color:'var(--st-swap)',text:'T='+Tn.toFixed(2)},xlab:G('رقم الخطوة (التكرار)','step (iteration)'),label:'T'});
+  }else if(id==='ga'||id==='beam'||id==='lbeam'){
+    const it=st.list.map(function(x,i){return {v:x.f,l:'#'+(i+1)};});
+    const mxv=Math.max.apply(null,it.map(function(x){return x.v;}));it.forEach(function(x){x.best=x.v===mxv;});
+    const lo2=Math.max(0,Math.floor((Math.min.apply(null,it.map(function(x){return x.v;}))-3)/4)*4);
+    t2=id==='ga'?G('أفضل 8 أفراد في الجيل الحالي','Top 8 individuals of the current generation'):(id==='beam'?G('الحالات الجزئية الـ k الباقية في الحزمة (fitness = 28 − التعارضات)','The k surviving partial states (fitness = 28 − conflicts)'):G('الحالات الـ k الحالية (أخضر = الأفضل)','The k current states (green = best)'));
+    c2=hcBars(it,{lo:lo2,avg:id==='ga'?Math.round(parseFloat(hcInfo(st,'Average'))*100)/100:null,xlab:id==='ga'?G('ترتيب الفرد','individual rank'):G('الحالة','state'),label:t2});
+  }
+  D.hc.innerHTML=card(ttl,c1)+(c2?card(t2,c2):'');
+}
+function drawTreeSvg(){
+  const T=PL.tree,NS='http://www.w3.org/2000/svg';D.advSvg.textContent='';
+  D.advSvg.setAttribute('viewBox','0 0 '+T.W+' '+T.H);D.advSvg.setAttribute('width',T.W);D.advSvg.setAttribute('height',T.H);
+  const mkS=function(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);(parent||D.advSvg).appendChild(e);return e;};
+  D.edges=[];D.nodes=[];D.cuts=[];
+  T.nodes.forEach(function(n){if(n.par>=0){const p=T.nodes[n.par];
+    const ln=mkS('line',{x1:p.x,y1:p.y,x2:n.x,y2:n.y,class:'ed'});D.edges[n.id]=ln;
+    if(T.kind==='expectimax'&&p.type==='chance'){const t=mkS('text',{x:(p.x+n.x)/2+(n.x<p.x?-8:8),y:(p.y+n.y)/2,class:'pl','text-anchor':'middle'});t.textContent=n.p;}}});
+  T.nodes.forEach(function(n){
+    const g=mkS('g',{class:'nd nd-'+n.type}),S=18;let shape;
+    if(n.type==='max')shape=mkS('polygon',{points:n.x+','+(n.y-S)+' '+(n.x+S)+','+(n.y+S*0.8)+' '+(n.x-S)+','+(n.y+S*0.8)},g);
+    else if(n.type==='min')shape=mkS('polygon',{points:n.x+','+(n.y+S)+' '+(n.x+S)+','+(n.y-S*0.8)+' '+(n.x-S)+','+(n.y-S*0.8)},g);
+    else if(n.type==='chance')shape=mkS('circle',{cx:n.x,cy:n.y,r:S},g);
+    else shape=mkS('rect',{x:n.x-16,y:n.y-14,width:32,height:28,rx:4},g);
+    const tv=mkS('text',{x:n.x,y:n.y+5,'text-anchor':'middle',class:'tv'},g);
+    const tab=mkS('text',{x:n.x,y:n.y-S-6,'text-anchor':'middle',class:'tab'},g);
+    D.nodes[n.id]={g:g,tv:tv,tab:tab};
+    const cut=mkS('text',{x:n.x,y:n.y-S-8,'text-anchor':'middle',class:'cut'});cut.textContent='✂';cut.style.display='none';D.cuts[n.id]=cut;
+  });
+}
+function renderAdv(st){
+  const T=PL.tree,fm=function(x){return x===null||x===undefined?'':(x===Infinity?'∞':(x===-Infinity?'-∞':String(Math.round(x*100)/100)));};
+  const pv=st?new Set(st.pv):new Set();
+  T.nodes.forEach(function(n){
+    const o=D.nodes[n.id],s=st?st.st[n.id]:0;
+    o.g.setAttribute('class','nd nd-'+n.type+(s===1?' a1':s===2?' a2':s===3?' a3':'')+(st&&st.cur===n.id?' cur':'')+(pv.has(n.id)?' pv':''));
+    o.tv.textContent=st?(n.type==='leaf'?fm(n.val):fm(st.v[n.id])):(n.type==='leaf'?fm(n.val):'');
+    o.tab.textContent=(st&&st.a[n.id]!==null&&st.a[n.id]!==undefined)?('α '+fm(st.a[n.id])+'  β '+fm(st.b[n.id])):'';
+    const e=D.edges[n.id];if(e){const ps=st?st.st[n.par]:0;e.setAttribute('class','ed'+(s===3?' pr':'')+(pv.has(n.id)&&pv.has(n.par)?' pv':''));
+      D.cuts[n.id].style.display=(st&&s===3&&ps!==3)?'':'none';}
+    if(!st&&D.cuts[n.id])D.cuts[n.id].style.display='none';
+  });
+}
+
+/* ---------- الإحصاءات والرسائل والأزرار ---------- */
+function statusText(st){
+  const t=AL[AK].t;
+  if(st&&st.done){
+    const m={found:['تم العثور على الهدف','Goal found'],fail:['لا يوجد مسار','No path'],cutoff:['cutoff: الهدف أبعد من حد العمق','Cutoff: goal is beyond the depth limit'],limit:['توقّف عند حدّ أقصى','Stopped at a cap'],solved:[t==='adv'?'اكتمل البحث':'تم الحل','Solved'],stuck:['توقّف عند قمة محلية','Stuck at a local maximum'],cooled:['برد النظام دون حل','Cooled without a solution']};
+    const x=m[st.done]||[st.done,st.done];return G(x[0],x[1]);
+  }
+  if(PL.err)return G('خطأ: '+PL.err,'Error: '+PL.err);
+  if(PL.playing)return G('قيد التشغيل','Running');
+  if(PL.idx>=0)return G('متوقف مؤقتاً','Paused');
+  return G('جاهز','Ready');
+}
+function chip(parent,label,val){const s=h('span','gv-chip');s.appendChild(h('b','',label+': '));const v=h('span','',val);s.appendChild(v);parent.appendChild(s);return v;}
+function refresh(st,keepMsg){
+  if(!D.stat)return;
+  const A=AL[AK],t=A.t;
+  D.stat.name.textContent=G(A.n[0],A.n[1]);
+  D.stat.vis.textContent=st?st.vis:0;D.stat.exp.textContent=st?st.exp:0;
+  D.stat.pc.textContent=(t==='grid'&&st&&st.pc!==null&&st.pc!==undefined)?st.pc:'—';
+  D.stat.time.textContent=PL.time.toFixed(2)+' ms';
+  D.stat.depth.textContent=st?(t==='grid'?st.depth:(t==='local'?st.iter:st.dep)):0;
+  D.stat.steps.textContent=PL.idx+1;D.stat.status.textContent=statusText(st);
+  /* معلومات إضافية */
+  D.extra.textContent='';
+  if(t==='grid'){chip(D.extra,G('حجم الحدود','Frontier size'),st?st.fr:0);}
+  else if(t==='local'){chip(D.extra,G('الحالة الحالية (fitness)','Current fitness'),(st?st.fit:0)+' / '+QMAX);chip(D.extra,G('أفضل حالة (fitness)','Best fitness'),(st?st.best:0)+' / '+QMAX);chip(D.extra,G('التكرارات','Iterations'),st?st.iter:0);
+    if(st)st.info.forEach(function(x){chip(D.extra,G(x[0],x[1]),x[2]);});chip(D.extra,'Seed',SEED);}
+  else{chip(D.extra,G('قيمة الجذر','Root value'),st&&st.root!==undefined?Math.round(st.root*100)/100:'—');chip(D.extra,G('العقد المقصوصة','Pruned nodes'),st?st.pr:0);}
+  /* الحدود */
+  D.front.hidden=t!=='grid';D.frontLbl.hidden=t!=='grid';
+  if(t==='grid'){
+    D.front.textContent='';
+    const lbl={bfs:['الطابور (من المقدمة)','Queue (front first)'],dfs:['المكدس (من القمة)','Stack (top first)'],bds:['طابور الاتجاهين (→ أمامي، ← خلفي)','Both queues (→ forward, ← backward)'],smastar:['الطابور المرتّب بـ f','Queue ordered by f'],ids:['المكدس (من القمة)','Stack (top first)'],dls:['المكدس (من القمة)','Stack (top first)'],idastar:['المكدس (من القمة)','Stack (top first)'],rbfs:['الخلَفات الحالية مرتّبة بـ f','Current successors by f']};
+    D.frontLbl.textContent=G((lbl[AK]||['طابور الأولوية (الأصغر أولاً)','Priority queue (smallest first)'])[0]+':',(lbl[AK]||['','Priority queue (smallest first)'])[1]+':');
+    const fp=st?st.fp:[];
+    fp.forEach(function(x){D.front.appendChild(h('code','','('+((x[0]/N)|0)+','+(x[0]%N)+')'+(x[1]?' '+x[1]:'')));});
+    if(st&&st.fr>fp.length)D.front.appendChild(h('code','','… +'+(st.fr-fp.length)));
+    if(!fp.length)D.front.appendChild(h('code','','∅'));
+  }
+  else{D.front.textContent='';D.frontLbl.textContent='';}
+  /* الرسالة */
+  if(!keepMsg||st){D.msg.textContent=PL.err?G('حدث خطأ أثناء التنفيذ: ','Execution error: ')+PL.err:(st?st.msg:G('اضغط «Start» لتشغيل '+A.s+' أو «Next» للتقدّم خطوة خطوة.','Press “Start” to run '+A.s+' or “Next” to step through it.'));
+    D.msg.className='gv-msg'+(st&&st.done==='found'||st&&st.done==='solved'?' ok':(st&&st.done?' bad':''));}
+  /* إبراز الكود */
+  if(D.codeBox){D.codeBox.querySelectorAll('.gv-ln').forEach(function(d){const tg=d.dataset.tag;d.classList.toggle('on',!!(st&&st.line&&tg&&(','+tg+',').indexOf(','+st.line+',')>=0));});}
+  /* الأزرار */
+  const atEnd=PL.end&&PL.idx>=PL.hist.length-1&&PL.hist.length>0;
+  D.b.start.disabled=PL.playing;D.b.pause.disabled=!PL.playing;D.b.resume.disabled=PL.playing||PL.idx<0||atEnd;
+  D.b.next.disabled=PL.playing||atEnd;D.b.prev.disabled=PL.playing||PL.idx<0;D.b.reset.disabled=false;D.b.end.disabled=PL.playing&&!PL.turbo||atEnd;
+}
+
+/* ---------- بناء الصفحة ---------- */
+let CL='py';
+function syncParams(){
+  if(!D.pi)return;const p=par();
+  if(D.pi.limit&&PRM.limit===null)D.pi.limit.value=p.limit;
+  if(D.pi.mem&&PRM.mem===null)D.pi.mem.value=p.mem;
+}
 function sec(id,ar,en,lar,len){
   const s=h('section','g-sec');s.setAttribute('aria-labelledby',id);
   const t=h('h2','',G(ar,en));t.id=id;s.appendChild(t);if(lar)s.appendChild(h('p','lead',G(lar,len)));box.appendChild(s);return s;
 }
-function btn(cls,ar,en,fn,id){const b=h('button','btn'+(cls?' '+cls:''),G(ar,en));b.type='button';if(id)b.id=id;b.addEventListener('click',fn);return b;}
+function btn(cls,txt,fn,extra){const b=h('button','btn'+(cls?' '+cls:''),txt);b.type='button';b.addEventListener('click',fn);if(extra)b.id=extra;return b;}
+function chevron(){const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('aria-hidden','true');const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d','M6 9l6 6 6-6');s.appendChild(p);return s;}
 
-function render(){
-  stop();box.textContent='';
-  const M=META[AK];
-  const bar=h('div','g-bar');bar.appendChild(btn('','العودة إلى المصوّر','Back to the visualizer',function(){location.hash='bubble';}));box.appendChild(bar);
-  const hero=h('header','g-hero');
-  hero.appendChild(h('h1','',G('البحث في الرسوم: BFS وDFS وA*','Graph Search: BFS, DFS and A*')));
-  hero.appendChild(h('p','',G('ثلاث طرق لإيجاد مسار بين نقطتين على شبكة. ضع الجدران بالنقر على الخلايا، ثم شاهد كيف تستكشف كل خوارزمية الشبكة خطوة بخطوة.','Three ways to find a path between two points on a grid. Click cells to place walls, then watch how each algorithm explores the grid step by step.')));
+function buildCats(){
+  D.cats.textContent='';
+  CATS.forEach(function(cat){
+    const wrap=h('div','gv-cat'),open=!!OPENC[cat.id];
+    const hb=h('button','gv-head');hb.type='button';hb.setAttribute('aria-expanded',open?'true':'false');hb.setAttribute('aria-controls','gvp-'+cat.id);hb.dataset.cat=cat.id;
+    const ti=h('span','gv-title');ti.appendChild(h('strong','',G(cat.ar,cat.en)));ti.appendChild(h('small','',cat.id==='unin'?'Uninformed Search':cat.id==='inf'?'Informed Search':cat.id==='loc'?'Local Search':'Adversarial Search'));
+    hb.appendChild(ti);hb.appendChild(h('span','gv-count',String(cat.ids.length)));hb.appendChild(chevron());
+    const pn=h('div','gv-panel');pn.id='gvp-'+cat.id;pn.hidden=!open;
+    cat.ids.forEach(function(id){const a=AL[id];const b=h('button','gv-algo',G(a.n[0],a.n[1])+' · '+a.s);b.type='button';b.dataset.id=id;b.setAttribute('aria-pressed',id===AK?'true':'false');b.addEventListener('click',function(){selectAlgo(id);});pn.appendChild(b);});
+    hb.addEventListener('click',function(){OPENC[cat.id]=!OPENC[cat.id];hb.setAttribute('aria-expanded',OPENC[cat.id]?'true':'false');pn.hidden=!OPENC[cat.id];});
+    wrap.appendChild(hb);wrap.appendChild(pn);D.cats.appendChild(wrap);
+  });
+}
+function syncCats(){
+  CATS.forEach(function(cat){const hb=D.cats.querySelector('.gv-head[data-cat="'+cat.id+'"]'),pn=document.getElementById('gvp-'+cat.id);if(hb){hb.setAttribute('aria-expanded',OPENC[cat.id]?'true':'false');pn.hidden=!OPENC[cat.id];}});
+  D.cats.querySelectorAll('.gv-algo').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.id===AK?'true':'false');});
+}
+function buildLegend(){
+  const t=AL[AK].t;D.legend.textContent='';
+  let items=[];
+  if(t==='grid'){items=[['lg-s','S',G('البداية','Start')],['lg-g','G',G('الهدف','Goal')],['lg-open','',G('الحدود (تنتظر المعالجة)','Frontier (waiting)')],['lg-closed','',G('مزارة','Visited')],['lg-cur','',G('العقدة الحالية','Current')],['lg-path','',G('المسار النهائي','Final path')],['lg-wall','',G('جدار','Wall')]];
+    if(AK==='bds')items.push(['lg-openb','',G('حدود الاتجاه المعاكس','Backward frontier')],['lg-closedb','',G('مزارة بالاتجاه المعاكس','Backward visited')]);
+    if(AK==='idastar'||AK==='rbfs'||AK==='smastar')items.push(['lg-forg','',AK==='idastar'?G('مقصوصة (f فوق الحد)','Pruned (f above bound)'):G('منسية/مصعَّد قيمتها','Forgotten / backed up')]);}
+  else if(t==='local')items=[['lg-path','♛',G('ملكة سليمة','Safe queen')],['lg-cur','♛',G('ملكة تتعرض لهجوم','Attacked queen')]];
+  else items=[['lg-max','',G('عقدة MAX','MAX node')],['lg-min','',G('عقدة MIN','MIN node')],['lg-ch','',G('عقدة Chance','Chance node')],['lg-open','',G('قيد المعالجة','Active')],['lg-pv','',G('أفضل مسار قرار','Best decision path')],['lg-pr','',G('مقصوص ✂','Pruned ✂')]];
+  items.forEach(function(x){const s=h('span');const i=h('i',x[0],x[1]);s.appendChild(i);s.appendChild(document.createTextNode(x[2]));D.legend.appendChild(s);});
+}
+function buildCode(){
+  const A=AL[AK];D.codeSec.hidden=A.t!=='grid';if(A.t!=='grid')return;
+  const L=codeLangs(AK),keys=Object.keys(L);if(!L[CL])CL=keys.indexOf(LG)>=0?LG:keys[0];
+  const names={py:'Python',java:'Java',cpp:'C++',pseudo:G('شبه كود','Pseudocode')};
+  D.codeTabs.textContent='';
+  keys.forEach(function(k){const b=h('button','g-tab',names[k]);b.type='button';b.setAttribute('aria-pressed',k===CL?'true':'false');b.addEventListener('click',function(){CL=k;if(k!=='pseudo')LG=k;buildCode();refresh(PL.hist[PL.idx]||null,true);});D.codeTabs.appendChild(b);});
+  D.codeBox.textContent='';
+  codeLines(L[CL]).forEach(function(l){const d=h('div','gv-ln',l.t||' ');d.dataset.tag=l.tag;D.codeBox.appendChild(d);});
+}
+function buildParams(){
+  const A=AL[AK];D.params.textContent='';D.pi={};
+  (A.par||[]).forEach(function(key){
+    const lab=h('label','gv-par');
+    const spec={limit:[G('حد العمق L','Depth limit L'),0,400],mem:[G('حد الذاكرة M (عدد العقد)','Memory limit M (nodes)'),3,5000],k:[G('عرض الحزمة / عدد الحالات k','Beam width / states k'),1,8]}[key];
+    lab.appendChild(h('span','',spec[0]));
+    const inp=h('input');inp.type='number';inp.min=spec[1];inp.max=spec[2];inp.step='1';inp.setAttribute('inputmode','numeric');
+    inp.value=key==='k'?PRM.k:(PRM[key]!==null?PRM[key]:par()[key]);
+    inp.addEventListener('change',function(){const v=parseInt(inp.value,10);
+      if(isNaN(v)){PRM[key]=key==='k'?4:null;}else{PRM[key]=Math.max(spec[1],Math.min(spec[2],v));}
+      inp.value=PRM[key]!==null?PRM[key]:par()[key];plReset();});
+    lab.appendChild(inp);D.pi[key]=inp;D.params.appendChild(lab);
+  });
+  D.params.hidden=!(A.par&&A.par.length);
+}
+function buildTools(){
+  const t=AL[AK].t;D.toolsGrid.hidden=t!=='grid';D.toolsLocal.hidden=t!=='local';D.toolsAdv.hidden=t!=='adv';
+  if(D.sizeBox)D.sizeBox.hidden=t!=='grid';
+}
+function selectAlgo(id,silent){
+  stopPlay();AK=id;const A=AL[id];
+  CATS.forEach(function(c){if(c.ids.indexOf(id)>=0)OPENC[c.id]=true;});syncCats();
+  D.name.textContent=G(A.n[0],A.n[1])+' ('+A.s+')';D.desc.textContent=G(A.d[0],A.d[1]);
+  D.facts.textContent='';
+  if(A.t==='grid'){[[G('البنية','Structure'),G(A.ds[0],A.ds[1])],[G('أقصر مسار؟','Shortest path?'),G(A.opt[0],A.opt[1])],[G('الزمن','Time'),A.tm],[G('الذاكرة','Space'),A.sp]].forEach(function(x){chip(D.facts,x[0],x[1]);});}
+  else if(A.t==='local')chip(D.facts,G('المسألة','Problem'),G(Q8[0],Q8[1])+' — fitness = '+G('عدد أزواج الملكات غير المتهاجمة (الأقصى 28)','non-attacking queen pairs (max 28)'));
+  else chip(D.facts,G('الشجرة','Tree'),G('عمق 3 وتفرّع 3 (27 ورقة) بقيم أوراق عشوائية مبدوءة بـ seed','depth 3, branching 3 (27 leaves), seeded random leaf values'));
+  D.gridWrap.hidden=A.t!=='grid';D.ls.hidden=A.t!=='local';D.adv.hidden=A.t!=='adv';
+  if(A.t==='adv'){PL.tree=buildTree(id==='expectimax'?'expectimax':'minimax',SEED);drawTreeSvg();}
+  buildTools();buildLegend();buildParams();buildCode();
+  plReset();
+  if(!silent){try{history.replaceState(null,'','#graph-'+id);}catch(e){}}
+}
+function build(){
+  stopPlay();box.textContent='';D={};
+  const bar=h('div','g-bar');bar.appendChild(btn('',G('العودة إلى المصوّر','Back to the visualizer'),function(){location.hash='bubble';}));box.appendChild(bar);
+  const hero=h('header','g-hero');hero.appendChild(h('h1','',G('المخطط البياني: البحث في الشبكة والحالات والألعاب','Graph Visualization: grid, state-space and game search')));
+  hero.appendChild(h('p','',G('ارسم الجدران، حرّك S وG، ثم اختر خوارزمية من التصنيفات الأربعة أسفل مساحة الرسم وشاهد محركها الحقيقي خطوة بخطوة مع إحصاءات محسوبة من التنفيذ الفعلي.','Draw walls, move S and G, then pick an algorithm from the four categories below the drawing area and watch its real engine step by step, with statistics computed from the actual run.')));
   box.appendChild(hero);
-
-  const s1=sec('gr1','المصوّر','Visualizer');
+  const s1=sec('gv1',G('المصوّر','Visualizer'),'');s1.firstChild.textContent=G('المصوّر','Visualizer');
   const card=h('div','card g-card');
-  const tb=h('div','g-tabs');tb.setAttribute('role','group');
-  [['bfs','BFS'],['dfs','DFS'],['astar','A*']].forEach(function(p){const b=h('button','g-tab',p[1]);b.type='button';b.setAttribute('aria-pressed',p[0]===AK?'true':'false');b.addEventListener('click',function(){location.hash='graph-'+p[0];});tb.appendChild(b);});
-  card.appendChild(tb);
-  card.appendChild(h('h3','',G(M.n[0],M.n[1])));
-  card.appendChild(h('p','',G(M.d[0],M.d[1])));
-  const facts=h('div','gr-stats');
-  [G('البنية: ','Structure: ')+G(M.ds[0],M.ds[1]),G('أقصر مسار؟ ','Shortest path? ')+G(M.opt[0],M.opt[1]),G('الزمن: ','Time: ')+M.cx,G('الذاكرة: ','Space: ')+M.sp].forEach(function(t){facts.appendChild(h('span','',t));});
-  card.appendChild(facts);
-
-  const pc=h('div','gr-ctl');pc.appendChild(h('span','',G('جدران جاهزة:','Wall presets:')));
-  [['empty','فارغة','Empty'],['barrier','حواجز','Barriers'],['trap','فخ على شكل U','U-trap'],['random','عشوائية','Random']].forEach(function(p){pc.appendChild(btn('',p[1],p[2],function(){PRE[p[0]]();rebuild();}));});
-  card.appendChild(pc);
-  card.appendChild(h('p','note',G('انقر خلية (أو اسحب بالفأرة) لوضع جدار أو إزالته. S نقطة البداية وG الهدف.','Click a cell (or drag with the mouse) to toggle a wall. S is the start, G is the goal.')));
-
-  const grid=h('div','gr-grid');grid.setAttribute('role','grid');grid.setAttribute('aria-label',G('شبكة البحث','Search grid'));
-  for(let k=0;k<R*C;k++){const c=h('div','gr-cell');c.dataset.k=k;grid.appendChild(c);}
-  grid.addEventListener('click',function(e){if(e.pointerType==='mouse'&&e.detail===0)return;const k=e.target.dataset&&e.target.dataset.k;if(k===undefined||grid._dragged)return;const n=+k;toggleWall(n,!W.has(n));rebuild();});
-  grid.addEventListener('pointerdown',function(e){if(e.pointerType!=='mouse')return;const k=e.target.dataset&&e.target.dataset.k;if(k===undefined)return;painting={mode:!W.has(+k),last:+k};grid._dragged=false;});
-  grid.addEventListener('pointermove',function(e){if(!painting||e.pointerType!=='mouse')return;const el=document.elementFromPoint(e.clientX,e.clientY),k=el&&el.dataset?el.dataset.k:undefined;if(k===undefined||+k===painting.last)return;painting.last=+k;grid._dragged=true;toggleWall(+k,painting.mode);ST=run(AK);I=0;stop();paint();});
-  window.addEventListener('pointerup',function(){painting=null;setTimeout(function(){grid._dragged=false;},0);});
-  card.appendChild(grid);
-
-  const lg=h('div','gr-leg');
-  [['var(--accent)',G('بداية','Start')],['#7b3fe4',G('هدف','Goal')],['#f2c14e',G('الحدود (قيد الانتظار)','Frontier (waiting)')],['#9db8cc',G('تمت زيارتها','Visited')],['#e4572e',G('العقدة الحالية','Current')],['#3fae6a',G('المسار النهائي','Final path')],['#52626f',G('جدار','Wall')]].forEach(function(p){const sp=h('span');const i=h('i');i.style.background=p[0];sp.appendChild(i);sp.appendChild(document.createTextNode(p[1]));lg.appendChild(sp);});
-  card.appendChild(lg);
-
-  const ctl=h('div','gr-ctl');
-  ctl.appendChild(btn('','السابق','Previous',function(){stop();if(I>0)I--;paint();},'grPrev'));
-  ctl.appendChild(btn('primary','تشغيل','Play',play,'grPlay'));
-  ctl.appendChild(btn('','التالي','Next',function(){stop();if(I<ST.length-1)I++;paint();},'grNext'));
-  ctl.appendChild(btn('','إعادة','Reset',function(){stop();I=0;paint();}));
-  const sl=h('input','g-in');sl.type='range';sl.min='1';sl.max='10';sl.value=SP;sl.setAttribute('aria-label',G('السرعة','Speed'));
-  sl.addEventListener('input',function(){SP=+sl.value;if(timer){stop();play();}});
-  const sw=h('label','',G('السرعة','Speed'));sw.appendChild(sl);ctl.appendChild(sw);
-  card.appendChild(ctl);
-  card.appendChild(h('div','gr-stats')).id='grStats';
-  card.appendChild(h('p','note',AK==='bfs'?G('الطابور (من المقدمة إلى النهاية):','Queue (front to back):'):AK==='dfs'?G('المكدس (من القمة إلى القاع):','Stack (top to bottom):'):G('طابور الأولوية (مرتب حسب f):','Priority queue (ordered by f):')));
-  card.appendChild(h('div','gr-front')).id='grFront';
-  card.appendChild(h('div','gr-msg')).id='grMsg';
-  s1.appendChild(card);
-
-  /* الشيفرة */
-  const s2=sec('gr2','الشيفرة','Code','يُظهَر السطر المنفَّذ في كل خطوة.','The line being executed is highlighted at every step.');
-  const c2=h('div','card g-card'),lt=h('div','g-tabs');lt.setAttribute('role','group');
-  [['py','Python'],['java','Java'],['cpp','C++']].forEach(function(p){const b=h('button','g-tab',p[1]);b.type='button';b.setAttribute('aria-pressed',p[0]===LG?'true':'false');b.addEventListener('click',function(){LG=p[0];render();});lt.appendChild(b);});
-  c2.appendChild(lt);
-  const code=h('div','gr-code');codeLines(AK,LG).forEach(function(l){const d=h('div','',l.t||' ');d.dataset.tag=l.tag;code.appendChild(d);});
-  c2.appendChild(code);s2.appendChild(c2);
-
-  /* المقارنة */
-  const s3=sec('gr3','المقارنة','Comparison');
+  D.name=h('h3');D.desc=h('p');D.facts=h('div','gv-stats');card.appendChild(D.name);card.appendChild(D.desc);card.appendChild(D.facts);
+  /* منطقة العرض + عناصر التحكم متجاورتان */
+  D.stage=h('div','gv-stage');D.view=h('div','gv-view');D.side=h('div','gv-side');D.stage.appendChild(D.view);D.stage.appendChild(D.side);card.appendChild(D.stage);
+  /* أدوات */
+  D.toolsGrid=h('div','gv-tools');
+  const tg=h('div','g-tabs');tg.setAttribute('role','group');tg.setAttribute('aria-label',G('أدوات الرسم','Drawing tools'));
+  [['wall',G('جدار','Wall')],['erase',G('محو','Erase')],['start',G('تحديد S','Set S')],['goal',G('تحديد G','Set G')]].forEach(function(p){const b=h('button','g-tab',p[1]);b.type='button';b.dataset.tool=p[0];b.setAttribute('aria-pressed',p[0]===TOOL?'true':'false');
+    b.addEventListener('click',function(){TOOL=p[0];tg.querySelectorAll('.g-tab').forEach(function(x){x.setAttribute('aria-pressed',x.dataset.tool===TOOL?'true':'false');});});tg.appendChild(b);});
+  D.toolsGrid.appendChild(tg);
+  D.toolsGrid.appendChild(btn('',G('مسح الجدران','Clear walls'),clearWalls));
+  D.toolsGrid.appendChild(btn('',G('متاهة عشوائية','Random maze'),makeMaze));
+  D.toolsGrid.appendChild(btn('',G('إعادة ضبط المساحة','Reset grid'),resetGrid));
+  D.toolsLocal=h('div','gv-tools');D.toolsLocal.appendChild(btn('',G('حالة عشوائية جديدة','New random state'),function(){SEED=Math.floor(Math.random()*1e6);plReset();}));
+  D.toolsAdv=h('div','gv-tools');D.toolsAdv.appendChild(btn('',G('قيم أوراق جديدة','New leaf values'),function(){SEED=Math.floor(Math.random()*1e6);PL.tree=buildTree(AK==='expectimax'?'expectimax':'minimax',SEED);drawTreeSvg();plReset();}));
+  D.side.appendChild(D.toolsGrid);D.side.appendChild(D.toolsLocal);D.side.appendChild(D.toolsAdv);
+  D.tip=h('p','gv-tip');D.tip.setAttribute('role','status');D.side.appendChild(D.tip);
+  /* مساحة الرسم */
+  D.gridWrap=h('div','gv-gwrap');D.grid=h('div','gr-grid');D.grid.setAttribute('role','grid');D.grid.setAttribute('aria-label',G('شبكة البحث','Search grid'));D.gridWrap.appendChild(D.grid);
+  D.ls=h('div','gv-ls');const lb=h('div','ls-bsvg');D.lsBoard=lb;
+  D.lsList=h('div','ls-list');D.ls.appendChild(lb);D.ls.appendChild(D.lsList);D.hc=h('div','hc-wrap');D.ls.appendChild(D.hc);
+  D.adv=h('div','gv-adv');D.advSvg=document.createElementNS('http://www.w3.org/2000/svg','svg');D.advSvg.setAttribute('class','adv-svg');D.advSvg.setAttribute('role','img');D.advSvg.setAttribute('aria-label',G('شجرة اللعبة','Game tree'));D.adv.appendChild(D.advSvg);
+  D.view.appendChild(D.gridWrap);D.view.appendChild(D.ls);D.view.appendChild(D.adv);
+  D.legend=h('div','gr-leg');D.view.appendChild(D.legend);
+  /* إحصاءات */
+  D.statBox=h('div','gv-stats');D.stat={};
+  [['name',G('اسم الخوارزمية','Algorithm Name')],['vis',G('العقد المزارة','Visited Nodes')],['exp',G('العقد المستكشفة','Explored Nodes')],['pc',G('تكلفة المسار','Path Cost')],['time',G('زمن التنفيذ','Execution Time')],['depth',G('عمق البحث','Search Depth')],['steps',G('عدد الخطوات','Number of Steps')],['status',G('حالة البحث','Search Status')]].forEach(function(p){D.stat[p[0]]=chip(D.statBox,p[1],'');});
+  D.side.appendChild(D.statBox);D.extra=h('div','gv-stats');D.side.appendChild(D.extra);
+  D.params=h('div','gv-params');D.side.appendChild(D.params);
+  /* أزرار التحكم */
+  D.ctl=h('div','gr-ctl');D.b={};
+  const mk=function(key,cls,txt,fn){D.b[key]=btn(cls,txt,fn);D.ctl.appendChild(D.b[key]);};
+  mk('start','primary',G('تشغيل (Start)','Start'),function(){startPlay(true);});
+  mk('pause','',G('إيقاف مؤقت (Pause)','Pause'),function(){stopPlay();refresh(PL.hist[PL.idx]||null,true);});
+  mk('resume','',G('استكمال (Resume)','Resume'),function(){startPlay(false);});
+  mk('prev','',G('الخطوة السابقة (Previous)','Previous Step'),function(){plPrev();});
+  mk('next','',G('الخطوة التالية (Next)','Next Step'),function(){plNext();});
+  mk('reset','',G('إعادة التشغيل (Reset)','Reset'),function(){plReset();});
+  mk('end','',G('إلى النهاية','Skip to end'),skipEnd);
+  D.side.appendChild(D.ctl);
+  /* منزلقات: السرعة + حجم مساحة العمل */
+  const sl=h('div','sliders gv-sliders');
+  const sp=h('div','slider'),sp1=h('div','top2');const spl=h('label','',G('السرعة','Speed'));spl.htmlFor='gvSpeed';const spo=h('output','',SP+'/10');sp1.appendChild(spl);sp1.appendChild(spo);
+  const spi=h('input');spi.type='range';spi.id='gvSpeed';spi.min='1';spi.max='10';spi.step='1';spi.value=SP;spi.addEventListener('input',function(){SP=+spi.value;spo.textContent=SP+'/10';});
+  sp.appendChild(sp1);sp.appendChild(spi);sl.appendChild(sp);
+  D.sizeBox=h('div','slider');const sz1=h('div','top2');const szl=h('label','',G('حجم مساحة العمل (Grid Size)','Grid Size'));szl.htmlFor='gvSize';D.sizeOut=h('output','',N+' × '+N);sz1.appendChild(szl);sz1.appendChild(D.sizeOut);
+  const szi=h('input');szi.type='range';szi.id='gvSize';szi.min=MINN;szi.max=MAXN;szi.step='1';szi.value=N;szi.addEventListener('input',function(){D.sizeOut.textContent=szi.value+' × '+szi.value;setN(+szi.value);});
+  D.sizeBox.appendChild(sz1);D.sizeBox.appendChild(szi);sl.appendChild(D.sizeBox);D.side.appendChild(sl);
+  /* الحدود والرسالة */
+  D.frontLbl=h('p','note');D.front=h('div','gr-front');D.msg=h('div','gv-msg');D.msg.setAttribute('role','status');
+  D.side.appendChild(D.frontLbl);D.side.appendChild(D.front);D.side.appendChild(D.msg);
+  /* التصنيفات الأربعة أسفل مساحة الرسم */
+  card.appendChild(h('h3','gv-cath',G('اختر الخوارزمية','Choose the algorithm')));
+  D.cats=h('div','gv-cats');card.appendChild(D.cats);s1.appendChild(card);
+  /* الكود */
+  D.codeSec=sec('gv2',G('الكود','Code'),'');D.codeSec.firstChild.textContent=G('الكود / شبه الكود','Code / pseudocode');
+  D.codeSec.appendChild(h('p','lead',G('السطر المنفَّذ في كل خطوة يظهر مظلَّلاً.','The line executed at each step is highlighted.')));
+  const cc=h('div','card g-card');D.codeTabs=h('div','g-tabs');D.codeTabs.setAttribute('role','group');D.codeBox=h('div','gr-code gv-code');cc.appendChild(D.codeTabs);cc.appendChild(D.codeBox);D.codeSec.appendChild(cc);
+  /* مقارنة */
+  const s3=sec('gv3',G('مقارنة','Comparison'),'');s3.firstChild.textContent=G('مقارنة خوارزميات الشبكة','Grid algorithms comparison');
   const w=h('div','fq-wrap'),t=h('table','fq-t'),hr=h('tr');
   ['',G('البنية','Structure'),G('أقصر مسار؟','Shortest?'),G('الزمن','Time'),G('الذاكرة','Space')].forEach(function(x){hr.appendChild(h('th','',x));});t.appendChild(h('thead')).appendChild(hr);
-  const tbd=h('tbody');['bfs','dfs','astar'].forEach(function(k){const r=h('tr'),m=META[k];[G(m.n[0],m.n[1]),G(m.ds[0],m.ds[1]),G(m.opt[0],m.opt[1]),m.cx,m.sp].forEach(function(x,i){r.appendChild(h('td',i>2?'c':'',x));});tbd.appendChild(r);});
-  t.appendChild(tbd);w.appendChild(t);const c3=h('div','card g-card');c3.appendChild(w);
-  c3.appendChild(h('p','note',G('V عدد العقد (الخلايا) وE عدد الحواف. جرّب «فخ على شكل U» لترى كيف يستكشف كل أسلوب الشبكة.','V is the number of nodes (cells) and E the number of edges. Try the “U-trap” to see how each method explores the grid.')));
+  const tb=h('tbody');Object.keys(AL).filter(function(k){return AL[k].t==='grid';}).forEach(function(k){const a=AL[k],r=h('tr');[G(a.n[0],a.n[1])+' ('+a.s+')',G(a.ds[0],a.ds[1]),G(a.opt[0],a.opt[1]),a.tm,a.sp].forEach(function(x,i){r.appendChild(h('td',i>2?'c':'',x));});tb.appendChild(r);});
+  t.appendChild(tb);w.appendChild(t);const c3=h('div','card g-card');c3.appendChild(w);
+  c3.appendChild(h('p','note',G('V عدد الخلايا وE عدد الحواف وb معامل التفرّع وd عمق أقرب هدف وL حد العمق وM حد الذاكرة. تكلفة كل خطوة = 1.','V cells, E edges, b branching factor, d depth of the shallowest goal, L depth limit, M memory limit. Every step costs 1.')));
   s3.appendChild(c3);
-  paint();
+  /* ربط */
+  buildGrid();bindGrid();buildCats();
+  selectAlgo(AK,true);
 }
 
-function isGuide(x){return /^(quick|binary|gcd)-guide$|^freq-guide$|^asymptotic-guide$|^graph-(bfs|dfs|astar)$/.test(x);}
+/* ---------- التوجيه ---------- */
+function isGuide(x){return /^(quick|binary|gcd)-guide$|^freq-guide$|^asymptotic-guide$|^graph(-[a-z]+)?$/.test(x);}
 function route(){
-  const x=location.hash.slice(1),m=x.match(/^graph-(bfs|dfs|astar)$/),on=!!m,was=!box.hidden;
+  const x=location.hash.slice(1),m=x.match(/^graph(?:-([a-z]+))?$/),on=!!m,was=!box.hidden;
   if(on){
     shell.hidden=true;['guide','bguide','gcdguide','freqguide','asymguide'].forEach(function(i){const e=document.getElementById(i);if(e)e.hidden=true;});
-    box.hidden=false;if(m[1]!==AK||!ST.length){AK=m[1];ST=run(AK);I=0;}render();window.scrollTo(0,0);
+    box.hidden=false;
+    if(m[1]&&AL[m[1]])AK=m[1];
+    if(!was){build();window.scrollTo(0,0);}
+    else if(m[1]&&AL[m[1]]&&m[1]!==AK){selectAlgo(m[1]);}
   }else{
-    box.hidden=true;stop();
+    box.hidden=true;stopPlay();
     if(was&&!isGuide(x))shell.hidden=false;
   }
 }
-PRE.barrier();ST=run(AK);
 window.addEventListener('hashchange',route);
-window.addEventListener('av-lang',function(){if(!box.hidden){ST=run(AK);render();}});
+window.addEventListener('av-lang',function(){if(!box.hidden){const keep=PL.idx;build();}});
+/* واجهة اختبار (للقراءة/التشغيل فقط) */
+window.__gv={
+  state:function(){return {N:N,S:kOf(SC),G:kOf(GC),AK:AK,walls:Array.from({length:N*N},function(_,k){return wallAt((k/N)|0,k%N)?1:0;})};},
+  setup:function(n,walls,s,g){N=n;WALL.fill(0);walls.forEach(function(w){WALL[w[0]*MAXN+w[1]]=1;});SC={r:s[0],c:s[1]};GC={r:g[0],c:g[1]};sMoved=true;gMoved=true;if(D.grid)buildGrid();},
+  solve:function(id,p){
+    const ctx=Object.assign(ctxNow(),{p:Object.assign(par(),p||{})}),gen=gridAlgo(id,ctx),T=N*N,mir=new Uint8Array(T);let last=null,n=0;
+    for(const st of gen){st.ch.forEach(function(e){mir[e[0]]=e[1];});last=st;n++;if(n>MAXH)break;}
+    const path=[];for(let k=0;k<T;k++)if(mir[k]===5)path.push(k);
+    return {steps:n,done:last&&last.done,pc:last&&last.pc,exp:last&&last.exp,vis:last&&last.vis,depth:last&&last.depth,path:path,ordered:last&&last.path,S:ctx.S,G:ctx.G};
+  },
+  local:function(id,seed,p){let last=null,n=0;for(const st of localAlgo(id,seed,Object.assign(par(),p||{}))){last=st;n++;if(n>3000)break;}return {steps:n,last:last};},
+  adv:function(id,seed){const T=buildTree(id==='expectimax'?'expectimax':'minimax',seed);let last=null,n=0;for(const st of advAlgo(id,T)){last=st;n++;}return {steps:n,last:last,tree:T};},
+  PL:PL
+};
 route();
 })();
+
 </script>
 
 <script id="explain-js">
-/* ============ شرح الكود سطراً بسطر (من ملف الشرح) ============ */
+/* ============ شرح الكود سطراً بسطر + تفاعل مع مصفوفة المستخدم ============ */
 (function(){
 'use strict';
 const EXPL={"gcd": {"title": "القاسم المشترك الأكبر (GCD) لثلاثة أعداد", "sub": "Greatest Common Divisor — Euclid", "meta": [["المصدر", "صورة الكود (Dev-C++)"], ["التعقيد الزمني", "O(log min(a,b))"], ["عدد الأسطر", "13"]], "idea": "يستخدم البرنامج **خوارزمية إقليدس** لإيجاد القاسم المشترك الأكبر لعددين بشكل تكراري (Recursion)، وللحصول على القاسم المشترك الأكبر لثلاثة أعداد نحسب gcd لأول عددين ثم نحسب gcd للناتج مع العدد الثالث.", "code": ["#include <iostream>", "using namespace std;", "int gcd(int a, int b){", "    if(b==0)", "        return a;", "    return gcd(b, a%b);", "}", "int main(){", "    int num1, num2,num3;", "    cin>>num1>>num2>>num3;", "    cout<<\"Result: \"<<gcd(gcd(num1,num2),num3);", "    return 0;", "}"], "rows": ["تضمين مكتبة الإدخال والإخراج التي تحتوي `cin` و `cout`.", "لاستخدام فضاء الأسماء `std` حتى نكتب `cout` بدل `std::cout`.", "تعريف دالة `gcd` ترجع عددًا صحيحًا وتستقبل عددين `a` و `b`.", "**حالة التوقف:** هل أصبح العدد الثاني صفرًا؟", "نعم: القاسم المشترك الأكبر هو `a`، ونرجعه وتنتهي العملية.", "استدعاء ذاتي: نكرر الحساب بالعدد `b` وباقي قسمة `a` على `b` (قاعدة إقليدس).", "نهاية الدالة.", "بداية البرنامج الرئيسي، ومنه يبدأ التنفيذ.", "تعريف ثلاثة متغيرات صحيحة لتخزين الأعداد المُدخلة.", "قراءة الأعداد الثلاثة من المستخدم بالترتيب.", "طباعة النتيجة: الدالة الداخلية تحسب gcd للعددين الأولين، ثم الخارجية تحسبه مع العدد الثالث.", "إنهاء البرنامج بنجاح (القيمة 0 تعني لا يوجد خطأ).", "نهاية الدالة الرئيسية."], "example": ["المدخلات: `24 18 12`", "`gcd(12,18)` تمر بالخطوات: `(12,18) → (18,12) → (12,6) → (6,0)` فالناتج **6**.", "ثم `gcd(6,24) = 6`.", "الناتج النهائي: `Result: 6`"], "notes": ["إذا كانت الأعداد سالبة قد تظهر نتيجة سالبة بسبب إشارة الباقي في C++.", "إذا أدخلت `0 0 0` سيكون الناتج 0."]}, "divide": {"title": "دالة القسمة بين رقمين", "sub": "Division Function (الكود.pdf)", "meta": [["المصدر", "الكود.pdf"], ["التعقيد الزمني", "O(1)"], ["عدد الأسطر", "13"]], "idea": "برنامج بسيط يأخذ رقمين عشريين من المستخدم، ويرسلهما إلى دالة تُرجع ناتج قسمة الأول على الثاني ثم يطبع النتيجة.", "code": ["#include <iostream>", "#include <cmath>", "using namespace std;", "float average(float x, float y){", "    return x/y;", "}", "int main(){", "    float x,y;", "    cout<<\"Enter element: \\n\";", "    cin>>x>>y;", "    cout<<\"The result is: \"<<average(x,y)<<endl;", "    return 0;", "}"], "rows": ["مكتبة الإدخال والإخراج (`cin` و `cout`).", "مكتبة الدوال الرياضية (مثل `sqrt` و `pow`) — موجودة لكنها غير مستخدمة فعليًا هنا.", "لاستخدام فضاء الأسماء `std` مباشرة.", "تعريف دالة اسمها `average` ترجع عددًا عشريًا `float` وتستقبل رقمين عشريين.", "ترجع ناتج قسمة `x` على `y`.", "نهاية الدالة.", "بداية البرنامج الرئيسي.", "تعريف متغيرين عشريين لتخزين الرقمين.", "طباعة رسالة تطلب من المستخدم إدخال الرقمين، ثم الانتقال لسطر جديد `\\n`.", "قراءة الرقمين وتخزينهما في `x` و `y`.", "استدعاء الدالة وطباعة الناتج، ثم `endl` للنزول لسطر جديد.", "إنهاء البرنامج بنجاح.", "نهاية الدالة الرئيسية."], "example": ["المدخلات: `10 4`", "الناتج: `The result is: 2.5`"], "notes": ["اسم الدالة `average` (المعدل) لكنها فعليًا تقوم **بالقسمة** فقط. المعدل الحقيقي هو `(x+y)/2`.", "عند إدخال `y = 0` يكون الناتج `inf` (لا نهاية)، ويُفضّل إضافة شرط يمنع القسمة على صفر."]}, "linear": {"title": "البحث الخطي (Linear Search)", "sub": "Linear Search (Search_sort.pdf)", "meta": [["المصدر", "Search_sort.pdf"], ["التعقيد الزمني", "O(n)"], ["عدد الأسطر", "33"]], "idea": "يمر البرنامج على عناصر المصفوفة واحدًا واحدًا حتى يجد العنصر المطلوب فيُرجع مكانه (index)، وإذا لم يجده يُرجع `-1`. لا يحتاج أن تكون المصفوفة مرتبة.", "code": ["#include <iostream>", "#include <vector>", "using namespace std;", "int linearSearch(const vector<int>&arr ,int target){", "    for(int i=1; i<arr.size(); i++){", "        if(arr[i]==target){", "            return i;", "        }", "    }", "    return -1;", "}", "int main(){", "    int n;", "    cout<<\"num of (x): \";", "    cin>>n;", "    if(n<=0){", "        cout<<\"num array = 0 \"<<endl;", "        return 0;", "    }", "    vector<int> arr(n);", "    cout<<\" num \"<<n<<\" :\\n\";", "    for(int i=1; i<n; i++){", "        cout<<\"[\"<<i<<\"]: \";", "        cin>>arr[i];", "    }", "    int target;", "    cout<<\"\\n target: \";", "    cin>>target;", "    int result=linearSearch(arr,target);", "    if(result !=-1){", "        cout<<\"element\"<<target<<\"in(index): \"<<result<<endl;", "    }", "}"], "rows": ["مكتبة الإدخال والإخراج.", "مكتبة `vector` (المصفوفة الديناميكية).", "لاستخدام فضاء الأسماء `std`.", "دالة البحث: تستقبل المصفوفة بالمرجع `&` وبشكل ثابت `const` (لا تُعدّل ولا تُنسخ) والعنصر المطلوب `target`.", "حلقة تمر على الفهارس من 1 حتى آخر عنصر. (انتبه: تبدأ من 1 وليس 0).", "هل العنصر الحالي يساوي العنصر المطلوب؟", "نعم: نرجع مكانه وتنتهي الدالة فورًا.", "نهاية شرط `if`.", "نهاية الحلقة `for`.", "إذا انتهت الحلقة دون العثور عليه نرجع `-1` أي (غير موجود).", "نهاية الدالة.", "بداية البرنامج الرئيسي.", "متغير لحجم المصفوفة.", "طباعة رسالة تطلب حجم المصفوفة.", "قراءة الحجم `n`.", "فحص: هل الحجم غير صالح (صفر أو سالب)؟", "طباعة رسالة تفيد بأن المصفوفة فارغة.", "إنهاء البرنامج مباشرة.", "نهاية شرط `if`.", "إنشاء `vector` بحجم `n` (قيمه الابتدائية أصفار).", "طباعة رسالة تطلب إدخال العناصر.", "حلقة لإدخال العناصر من الفهرس 1 إلى n-1.", "طباعة رقم الفهرس الحالي بين قوسين مربعين.", "قراءة القيمة وتخزينها في الموضع `i`.", "نهاية حلقة الإدخال.", "متغير للعنصر الذي نريد البحث عنه.", "طباعة رسالة تطلب العنصر المطلوب.", "قراءة العنصر المطلوب.", "استدعاء دالة البحث وتخزين الناتج (الفهرس أو -1).", "هل وُجد العنصر؟ (الناتج لا يساوي -1).", "طباعة العنصر ومكانه.", "نهاية شرط `if`.", "نهاية البرنامج الرئيسي."], "example": ["`n = 4`، العناصر `[3]=9` `[2]=7` `[1]=5`، المطلوب `7`", "الناتج: `element7in(index): 2`"], "notes": ["الحلقتان تبدآن من `i=1` لذلك **الفهرس 0 لا يُدخَل ولا يُفحَص أبدًا**. لإصلاحها اجعلها `i=0`.", "لا توجد رسالة عند عدم وجود العنصر؛ يمكن إضافة `else` تطبع «غير موجود».", "لا يوجد `return 0;` في `main` وهذا مسموح في C++ (تُعاد 0 تلقائيًا)."]}, "binary": {"title": "البحث الثنائي (Binary Search)", "sub": "Binary Search (binarySearch.pdf)", "meta": [["المصدر", "binarySearch.pdf"], ["التعقيد الزمني", "O(log n)"], ["عدد الأسطر", "34"]], "idea": "يعمل **فقط على مصفوفة مرتبة تصاعديًا**. في كل خطوة نقارن العنصر المطلوب بالعنصر الأوسط، ونرمي نصف المصفوفة الذي لا يمكن أن يحتويه، فنصل للنتيجة بسرعة كبيرة.", "code": ["#include <iostream>", "#include <vector>", "using namespace std;", "int binarySearch(vector<int> &arr,int x){", "    int low=0;", "    int high=arr.size()-1;", "    while(low<=high){", "        int mid=low+(high-low)/2;", "        if(arr[mid]==x)", "            return mid;", "        if(arr[mid]<x)", "            low=mid+1;", "        else", "            high=mid-1;", "    }", "    return -1;", "}", "int main(){", "    int n,x;", "    cout<<\"Enter n\"<<endl;", "    cin>>n;", "    cout<<\"Enter elements value: \"<<endl;", "    vector<int> arr(n);", "    for(int i=0; i<n; i++)", "        cin>>arr[i];", "    cout<<\"Enter element you want to search: \"<<endl;", "    cin>>x;", "    int result=binarySearch(arr,x);", "    if(result ==-1)", "        cout<<\"Element is not present in array\";", "    else", "        cout<<\"Element is present at index: \"<<result;", "    return 0;", "}"], "rows": ["مكتبة الإدخال والإخراج.", "مكتبة `vector`.", "لاستخدام فضاء الأسماء `std`.", "دالة ترجع فهرس العنصر `x` أو `-1`. المصفوفة تُمرَّر بالمرجع `&` لتفادي نسخها.", "بداية النطاق: أول فهرس في المصفوفة.", "نهاية النطاق: آخر فهرس (الحجم – 1).", "نكرر ما دام النطاق صالحًا (البداية لم تتجاوز النهاية).", "حساب الفهرس الأوسط. هذه الصيغة أأمن من `(low+high)/2` لأنها تمنع تجاوز حدود `int`.", "هل العنصر الأوسط هو المطلوب؟", "نعم: نرجع مكانه وننهي البحث.", "هل العنصر الأوسط أصغر من المطلوب؟", "نعم: المطلوب في النصف **الأيمن** (الأكبر)، فنحرّك البداية بعد `mid`.", "وإلا (العنصر الأوسط أكبر من المطلوب):", "المطلوب في النصف **الأيسر** (الأصغر)، فنحرّك النهاية قبل `mid`.", "نهاية الحلقة `while`.", "إذا انتهت الحلقة فالعنصر غير موجود، نرجع `-1`.", "نهاية الدالة.", "بداية البرنامج الرئيسي.", "`n` عدد العناصر، `x` العنصر المراد البحث عنه.", "طباعة رسالة تطلب عدد العناصر.", "قراءة العدد `n`.", "طباعة رسالة تطلب إدخال العناصر.", "إنشاء `vector` بحجم `n`.", "حلقة من 0 إلى n-1.", "قراءة كل عنصر وتخزينه (يجب إدخالها **مرتبة تصاعديًا**).", "طلب العنصر المراد البحث عنه.", "قراءة العنصر المطلوب.", "استدعاء دالة البحث وحفظ الناتج.", "هل الناتج `-1`؟ (غير موجود).", "طباعة أن العنصر غير موجود.", "وإلا (العنصر موجود):", "طباعة أن العنصر موجود مع رقم فهرسه.", "إنهاء البرنامج بنجاح.", "نهاية الدالة الرئيسية."], "example": ["المصفوفة `2 5 8 12 16`، المطلوب `12`", "`low=0, high=4 ← mid=2` (القيمة 8 < 12) ← `low=3`", "`mid=3` (القيمة 12) تساوي المطلوب.", "الناتج: `Element is present at index: 3`"], "notes": ["إذا لم تكن المصفوفة مرتبة ستكون النتيجة خاطئة.", "عدد المقارنات يقارب log₂(n): لمليون عنصر نحتاج حوالي 20 مقارنة فقط."]}, "selection": {"title": "الترتيب بالاختيار (Selection Sort)", "sub": "Selection Sort (SelectionSort.pdf)", "meta": [["المصدر", "SelectionSort.pdf"], ["التعقيد الزمني", "O(n²)"], ["عدد الأسطر", "29"]], "idea": "في كل دورة نبحث عن **أصغر عنصر** في الجزء غير المرتب ونضعه في أول مكان من هذا الجزء، وهكذا حتى تصبح المصفوفة كلها مرتبة تصاعديًا.", "code": ["#include <bits/stdc++.h>", "using namespace std;", "void selectionSort(vector<int> &arr){", "    int n=arr.size();", "    for(int i=0; i<n-1; ++i){", "        int min_index=i;", "        for(int j=i+1; j<n; ++j){", "            if(arr[j]<arr[min_index]){", "                min_index=j;", "            }", "        }", "        swap(arr[i],arr[min_index]);", "    }", "}", "void printArray(vector<int> &arr){", "    for(int &val : arr){", "        cout<<val<<\" \";", "    }", "    cout<<endl;", "}", "int main(){", "    vector<int> arr={64,25,12,22,11};", "    cout<<\"Original Array: \";", "    printArray(arr);", "    selectionSort(arr);", "    cout<<\"Sorted Array: \";", "    printArray(arr);", "    return 0;", "}"], "rows": ["مكتبة شاملة في GCC تضم معظم مكتبات C++ (مثل `vector` و `iostream` و `swap`).", "لاستخدام فضاء الأسماء `std`.", "دالة لا ترجع قيمة (`void`) وترتّب المصفوفة نفسها لأنها مُمرَّرة بالمرجع `&`.", "تخزين عدد العناصر في `n`.", "الحلقة الخارجية: `i` هو الموضع الذي سنضع فيه الأصغر. تتوقف عند n-2 لأن آخر عنصر يصير في مكانه تلقائيًا.", "نفترض أن الأصغر هو العنصر في الموضع `i`.", "الحلقة الداخلية: تفحص باقي العناصر بعد `i`.", "هل وجدنا عنصرًا أصغر من الأصغر الحالي؟", "نعم: نحدّث موقع الأصغر.", "نهاية شرط `if`.", "نهاية الحلقة الداخلية.", "نبدّل مكان الأصغر مع العنصر في الموضع `i`.", "نهاية الحلقة الخارجية.", "نهاية دالة الترتيب.", "دالة مساعدة لطباعة عناصر المصفوفة.", "حلقة `range-based` تمر على كل عنصر، و `&` تمنع نسخ القيمة.", "طباعة العنصر وبعده مسافة.", "نهاية الحلقة.", "الانتقال لسطر جديد بعد الطباعة.", "نهاية دالة الطباعة.", "بداية البرنامج الرئيسي.", "إنشاء مصفوفة وتعبئتها بقيم ابتدائية غير مرتبة.", "طباعة عنوان المصفوفة الأصلية.", "طباعة المصفوفة قبل الترتيب.", "استدعاء دالة الترتيب.", "طباعة عنوان المصفوفة المرتبة.", "طباعة المصفوفة بعد الترتيب.", "إنهاء البرنامج بنجاح.", "نهاية الدالة الرئيسية."], "example": ["المصفوفة `64 25 12 22 11`", "`i=0` ← الأصغر 11 ← `11 25 12 22 64`", "`i=1` ← الأصغر 12 ← `11 12 25 22 64`", "`i=2` ← الأصغر 22 ← `11 12 22 25 64`", "`i=3` ← لا تغيير.", "الناتج: `Sorted Array: 11 12 22 25 64`"], "notes": ["يقوم دائمًا بنفس عدد المقارنات تقريبًا مهما كانت حالة المصفوفة.", "عدد التبديلات قليل (على الأكثر n–1)، وهذه ميزته مقارنةً بالفقاعي."]}, "quick": {"title": "الترتيب السريع (Quick Sort)", "sub": "Quick Sort (quicksort.pdf)", "meta": [["المصدر", "quicksort.pdf"], ["التعقيد الزمني", "O(n log n) متوسط — O(n²) أسوأ"], ["عدد الأسطر", "44"]], "idea": "خوارزمية «فرّق تسد»: نختار عنصرًا محوريًا **pivot** (هنا آخر عنصر)، ونضع الأصغر منه على يساره والأكبر على يمينه، ثم نكرر الترتيب على الجزأين بالاستدعاء الذاتي.", "code": ["#include <iostream>", "using namespace std;", "int partition(int arr[], int left, int right)", "{", "    int pivot = arr[right];", "    int sortedIndex = left - 1;", "    for (int j = left; j < right; j++)", "    {", "        if (arr[j] < pivot)", "        {", "            sortedIndex++;", "            swap(arr[sortedIndex], arr[j]);", "        }", "    }", "    swap(arr[sortedIndex + 1], arr[right]);", "    return sortedIndex + 1;", "}", "void quicksort(int arr[], int left, int right)", "{", "    if (left < right)", "    {", "        int pivot = partition(arr, left, right);", "        quicksort(arr, left, pivot - 1);", "        quicksort(arr, pivot + 1, right);", "    }", "}", "int main() {", "    int n;", "    cout << \"Enter number of elements: \";", "    cin >> n;", "    int* arr = new int[n];", "    cout << \"Enter \" << n << \" elements:\\n\";", "    for (int i = 0; i < n; i++)", "    {", "        cout << \" element \" << i + 1 << \": \";", "        cin >> arr[i];", "    }", "    quicksort(arr, 0, n - 1);", "    cout << \"\\nSorted array:\\n\";", "    for (int i = 0; i < n; i++)", "        cout << arr[i] << \" \"<<endl;", "    delete[] arr;", "    return 0;", "}"], "rows": ["مكتبة الإدخال والإخراج.", "لاستخدام فضاء الأسماء `std` (ومنه `swap`).", "دالة التقسيم: ترجع الموضع النهائي للـ pivot بعد ترتيب الأصغر يسارًا والأكبر يمينًا.", "بداية الدالة.", "اختيار آخر عنصر في النطاق ليكون pivot.", "مؤشر آخر عنصر في منطقة «الأصغر من pivot»، ويبدأ قبل البداية لأن المنطقة فارغة.", "نمرّ على جميع عناصر النطاق ما عدا الـ pivot نفسه.", "بداية الحلقة.", "هل العنصر الحالي أصغر من الـ pivot؟", "بداية الشرط.", "نوسّع منطقة الأصغر بمقدار خانة.", "ننقل العنصر الأصغر إلى تلك المنطقة بالتبديل.", "نهاية الشرط.", "نهاية الحلقة.", "نضع الـ pivot في مكانه الصحيح (بعد كل الأصغر منه مباشرة).", "نرجع موضع الـ pivot.", "نهاية دالة التقسيم.", "الدالة الرئيسية للترتيب: تستقبل المصفوفة وحدود النطاق (يسار، يمين).", "بداية الدالة.", "**حالة التوقف:** إذا كان في النطاق أكثر من عنصر نكمل، وإلا فهو مرتب.", "بداية الشرط.", "نقسّم النطاق ونحصل على موضع الـ pivot النهائي.", "نرتّب الجزء الأيسر (العناصر الأصغر من pivot) بالاستدعاء الذاتي.", "نرتّب الجزء الأيمن (العناصر الأكبر) بالاستدعاء الذاتي.", "نهاية الشرط.", "نهاية دالة الترتيب.", "بداية البرنامج الرئيسي.", "متغير لعدد العناصر.", "طلب عدد العناصر من المستخدم.", "قراءة العدد `n`.", "حجز مصفوفة ديناميكية في الذاكرة بحجم `n` (مؤشر `*` إلى أول عنصر).", "رسالة تطلب إدخال `n` من العناصر.", "حلقة لإدخال كل العناصر.", "بداية الحلقة.", "طباعة رقم العنصر (يبدأ من 1 لسهولة القراءة).", "قراءة القيمة وتخزينها.", "نهاية الحلقة.", "استدعاء الترتيب على كامل المصفوفة (من 0 إلى n–1).", "طباعة عنوان النتيجة.", "حلقة لطباعة العناصر بعد الترتيب.", "طباعة كل عنصر في سطر مستقل (بسبب `endl`).", "تحرير الذاكرة المحجوزة بـ `new[]` لتفادي تسرّب الذاكرة.", "إنهاء البرنامج بنجاح.", "نهاية الدالة الرئيسية."], "example": ["المصفوفة `10 7 8 9 1 5`", "pivot = 5 ← بعد التقسيم: `1 | 5 | 8 9 10 7` (الـ pivot في مكانه النهائي)، ثم يُعاد الترتيب لكل جزء.", "الناتج بعد الانتهاء: `1 5 7 8 9 10` (كل عنصر في سطر)."], "notes": ["اختيار آخر عنصر كـ pivot يعطي أسوأ حالة O(n²) إذا كانت المصفوفة مرتبة مسبقًا.", "الترتيب يتم داخل نفس المصفوفة (in-place) دون مصفوفة إضافية.", "وجود `delete[]` ضروري لأن المصفوفة خُجزت بـ `new[]`."]}};
+const HL={"gcd": {"start": [3], "loop": [4], "done": [5, 11], "mod": [6], "seta": [6], "setb": [6]}, "divide": {"start": [4], "div": [5], "done": [11]}, "linear": {"start": [4], "loop": [5], "cmp": [6], "found": [7, 31], "notfound": [10]}, "binary": {"start": [4, 5, 6], "loop": [7], "mid": [8], "cmp": [9], "found": [10, 32], "right": [11, 12], "left": [14], "notfound": [16, 30]}, "selection": {"start": [3, 4], "outer": [5], "init": [6], "inner": [7], "cmp": [8], "newmin": [9], "swap": [12]}, "quick": {"start": [18, 20], "pivot": [5], "loop": [7], "cmp": [9], "swap": [11, 12], "place": [15], "rec": [23, 24]}};
 function h(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;}
 function F(t){
   const f=document.createDocumentFragment();
-  String(t).split(/(`[^`]+`|\*\*[^*]+\*\*)/).forEach(function(p){
+  String(t).split(/(`[^`]+`|\*\*[^*]+\*\*|O\((?:[^()]|\([^()]*\))*\))/).forEach(function(p){
     if(!p)return;
+    if(/^O\(/.test(p)){const b=h('bdi','',p);b.setAttribute('dir','ltr');f.appendChild(b);return;}
     if(p[0]==='`'){f.appendChild(h('code','',p.slice(1,-1)));}
     else if(p.slice(0,2)==='**'){f.appendChild(h('strong','',p.slice(2,-2)));}
     else f.appendChild(document.createTextNode(p));});
   return f;
 }
-let curId='',modal=null,lastFocus=null;
-function close(){if(modal){modal.hidden=true;document.body.style.overflow='';if(lastFocus)lastFocus.focus();}}
+let curId='',modal=null,lastFocus=null,L=null,ui={};
+const SEARCH={linear:1,binary:1};
+const fmtN=function(v){return Number(v.toPrecision(6)).toString();};
+/* ناتج البرنامج على مدخلات المستخدم (بصيغة طباعة الكود في الملف) */
+const OUT={
+  gcd:function(a){let g=a[0];for(let i=1;i<a.length;i++){let x=g,y=a[i];while(y){const t=x%y;x=y;y=t;}g=x;}return ['Result: '+g];},
+  divide:function(a){const x=a[0],y=a[1];return ['Enter element: ','The result is: '+(y===0?(x===0?'nan':'inf'):fmtN(x/y))];},
+  linear:function(a,t,st){const l=st[st.length-1],i=(l&&l.res==='found'&&l.f>=0)?l.f:a.indexOf(t);
+    if(i<0)return ['(لا يطبع الكود شيئاً عند عدم وجود العنصر)'];
+    const o=['element'+t+'in(index): '+i];if(i===0)o.push('⚠ الكود الأصلي يبدأ من i=1، لذلك لن يجد العنصر الموجود في الفهرس 0.');return o;},
+  binary:function(a,t,st){const l=st[st.length-1],i=(l&&l.res==='found'&&l.f>=0)?l.f:-1;
+    return [i<0?'Element is not present in array':'Element is present at index: '+i];},
+  selection:function(a){const s=a.slice().sort(function(x,y){return x-y;});return ['Original Array: '+a.join(' ')+' ','Sorted Array: '+s.join(' ')+' '];},
+  quick:function(a){const s=a.slice().sort(function(x,y){return x-y;});return ['Sorted array:'].concat(s.map(String));}
+};
+
+function close(){if(modal){modal.hidden=true;document.body.style.overflow='';if(lastFocus&&lastFocus.focus)lastFocus.focus();}}
+
+function loadLive(resetIdx){
+  const d=window.__curData;if(!d||d.id!==curId)return;
+  L.arr=d.arr.slice();L.target=d.target;L.err=d.bad||'';L.steps=[];
+  if(!L.err){try{L.steps=BY[curId].run(L.arr.slice(),L.target)||[];}catch(e){L.err='تعذّر تشغيل الخوارزمية على هذه المدخلات.';}}
+  const last=Math.max(0,L.steps.length-1);
+  if(resetIdx==='app')L.si=Math.min(typeof window.__getIdx==='function'?window.__getIdx():0,last);
+  else L.si=0;
+}
+function drawLive(){
+  const st=L.steps[L.si];
+  /* الخلايا */
+  ui.cells.textContent='';ui.vars.textContent='';
+  if(st){
+    const lab={};Object.keys(st.m||{}).forEach(function(k){const ix=st.m[k];if(typeof ix==='number'&&ix>=0)(lab[ix]=lab[ix]||[]).push(k);});
+    st.a.forEach(function(v,i){
+      const col=h('div','xc1');let c='xcell';
+      if(st.r&&Array.isArray(st.r)&&(i<st.r[0]||i>st.r[1]))c+=' dim';
+      if((st.d||[]).indexOf(i)>=0)c+=' dn';
+      if((st.c||[]).indexOf(i)>=0)c+=' cmp';
+      if((st.s||[]).indexOf(i)>=0)c+=' sw';
+      if(st.p===i)c+=' pv';
+      if(st.f===i)c+=' fd';
+      col.appendChild(h('div',c,String(v)));col.appendChild(h('div','xidx',String(i)));col.appendChild(h('div','xlab',(lab[i]||[]).join(' ')));
+      ui.cells.appendChild(col);
+    });
+    Object.keys(st.v||{}).forEach(function(k){ui.vars.appendChild(h('span','',k+' = '+st.v[k]));});
+  }
+  /* الناتج النهائي */
+  let out=[];
+  if(!L.err&&L.steps.length){try{out=OUT[curId](L.arr.slice(),L.target,L.steps);}catch(e){out=[];}}
+  ui.out.textContent=out.join('\n');
+  ui.outWrap.hidden=!out.length;
+  /* الشريط السفلي */
+  ui.msg.textContent=L.err?L.err:(st?st.msg:'');
+  ui.cnt.textContent=L.steps.length?((L.si+1)+' / '+L.steps.length):'0 / 0';
+  ui.prev.disabled=L.si<=0;ui.next.disabled=L.si>=L.steps.length-1;ui.reset.disabled=L.si===0;
+  /* إبراز الأسطر */
+  const map=(HL[curId]||{})[st&&st.line]||[];
+  let first=null;
+  modal.querySelectorAll('.xl').forEach(function(r){
+    const on=map.indexOf(+r.dataset.n)>=0;r.classList.toggle('cur',on);if(on&&!first)first=r;
+  });
+  if(first&&L.moved){const rm=window.matchMedia&&window.matchMedia('(prefers-reduced-motion:reduce)').matches;first.scrollIntoView({block:'center',behavior:rm?'auto':'smooth'});}
+  L.moved=false;
+}
+
 function open(id){
   const E=EXPL[id];if(!E)return;
-  lastFocus=document.activeElement;
+  curId=id;lastFocus=document.activeElement;
   if(!modal){
     modal=h('div','xm');modal.hidden=true;modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');
     modal.addEventListener('click',function(e){if(e.target===modal)close();});
     document.addEventListener('keydown',function(e){if(e.key==='Escape'&&modal&&!modal.hidden)close();});
     document.body.appendChild(modal);
   }
+  L={arr:[],target:0,steps:[],si:0,err:'',moved:false};
+  loadLive('app');
   modal.textContent='';
   const p=h('div','xp');p.setAttribute('dir','rtl');
   const hd=h('div','xh'),tt=h('div');
@@ -3988,18 +5225,55 @@ function open(id){
   modal.setAttribute('aria-labelledby','xTitle');
   const chips=h('div','xchips');E.meta.forEach(function(m){const s=h('span');s.appendChild(F('**'+m[0]+':** '+m[1]));chips.appendChild(s);});p.appendChild(chips);
   const idea=h('div','xidea');idea.appendChild(F('💡 **فكرة البرنامج:** '+E.idea));p.appendChild(idea);
+
+  /* بطاقة مصفوفتك */
+  const live=h('div','xlive');
+  live.appendChild(h('h3','','🔬 جرّب على مصفوفتك'));
+  const form=h('form','xform');form.noValidate=true;
+  const l1=h('label');l1.appendChild(h('span','',id==='divide'?'العددان x و y':(id==='gcd'?'الأعداد':'المصفوفة')));
+  const inp=h('input');inp.type='text';inp.setAttribute('inputmode','numeric');inp.setAttribute('dir','ltr');inp.autocomplete='off';inp.spellcheck=false;inp.value=L.arr.join(', ');l1.appendChild(inp);form.appendChild(l1);
+  let tin=null;
+  if(SEARCH[id]){const l2=h('label','sm');l2.appendChild(h('span','','المطلوب (target)'));tin=h('input');tin.type='text';tin.setAttribute('inputmode','numeric');tin.autocomplete='off';tin.value=String(L.target);l2.appendChild(tin);form.appendChild(l2);}
+  const ab=h('button','btn primary','تطبيق');ab.type='submit';form.appendChild(ab);
+  live.appendChild(form);
+  const er=h('p','xerr');er.setAttribute('role','alert');live.appendChild(er);
+  ui={cells:h('div','xcells'),vars:h('div','xvars'),out:h('pre','xout'),outWrap:h('div'),msg:h('p','xmsg'),cnt:h('span','xcnt')};
+  live.appendChild(ui.cells);live.appendChild(ui.vars);
+  ui.outWrap.appendChild(h('div','xidx','ناتج البرنامج على مدخلاتك:'));ui.outWrap.appendChild(ui.out);live.appendChild(ui.outWrap);
+  live.appendChild(h('p','note','المدخلات تتزامن مع حقل الأرقام في المصوّر. استخدم أزرار الخطوات في الأسفل لترى السطر المنفَّذ مظلَّلاً في الشرح.'));
+  p.appendChild(live);
+  form.addEventListener('submit',function(e){
+    e.preventDefault();
+    const msg=window.__applyData(inp.value,tin?tin.value:'');
+    if(msg){er.textContent=msg;inp.setAttribute('aria-invalid','true');if(!window.__curData||window.__curData.bad!==msg)return;}
+    else{er.textContent='';inp.removeAttribute('aria-invalid');}
+    loadLive('zero');inp.value=L.arr.join(', ');if(tin)tin.value=String(L.target);L.moved=true;drawLive();
+  });
+  inp.addEventListener('input',function(){er.textContent='';inp.removeAttribute('aria-invalid');});
+
   p.appendChild(h('h3','','الكود وشرح كل سطر'));
   E.code.forEach(function(line,i){
-    const r=h('div','xl');r.appendChild(h('span','no',String(i+1)));
+    const r=h('div','xl');r.dataset.n=String(i+1);r.appendChild(h('span','no',String(i+1)));
     r.appendChild(h('div','xc',line||' '));
     const x=h('div','xe');x.appendChild(F(E.rows[i]));r.appendChild(x);p.appendChild(r);
   });
-  p.appendChild(h('h3','','▶ مثال تنفيذ'));
+  p.appendChild(h('h3','','▶ مثال تنفيذ (من الملف)'));
   const u1=h('ul');E.example.forEach(function(t){const li=h('li');li.appendChild(F(t));u1.appendChild(li);});p.appendChild(u1);
   p.appendChild(h('h3','','⚠ ملاحظات مهمة'));
   const u2=h('ul');E.notes.forEach(function(t){const li=h('li');li.appendChild(F(t));u2.appendChild(li);});p.appendChild(u2);
+
+  /* الشريط السفلي للخطوات */
+  const bar=h('div','xbar');bar.appendChild(ui.msg);
+  const ctl=h('div','xctl');
+  ui.reset=h('button','btn','إعادة');ui.prev=h('button','btn','السابق');ui.next=h('button','btn primary','التالي');
+  [ui.reset,ui.prev,ui.next].forEach(function(b){b.type='button';});
+  ui.reset.addEventListener('click',function(){L.si=0;L.moved=true;drawLive();});
+  ui.prev.addEventListener('click',function(){if(L.si>0){L.si--;L.moved=true;drawLive();}});
+  ui.next.addEventListener('click',function(){if(L.si<L.steps.length-1){L.si++;L.moved=true;drawLive();}});
+  ctl.appendChild(ui.reset);ctl.appendChild(ui.prev);ctl.appendChild(ui.next);ctl.appendChild(ui.cnt);bar.appendChild(ctl);p.appendChild(bar);
+
   modal.appendChild(p);modal.hidden=false;document.body.style.overflow='hidden';
-  modal.scrollTop=0;cb.focus();
+  modal.scrollTop=0;drawLive();cb.focus();
 }
 function sync(id){
   if(typeof id==='string')curId=id;
@@ -4011,6 +5285,49 @@ window.__syncExplain=sync;
 document.getElementById('explainBtn').addEventListener('click',function(){open(curId);});
 window.addEventListener('av-lang',function(){sync();});
 window.addEventListener('hashchange',function(){if(modal&&!modal.hidden)close();});
+sync(window.__curAlgo);
+})();
+</script>
+<script id="bidi-js">
+/* ============ إصلاح اتجاه النص المختلط (عربي + رموز لاتينية وأرقام) ============ */
+(function(){
+'use strict';
+const LRI='\u2066',PDI='\u2069';
+const RE=/(?:[<>≤≥=]+ ?)?(?:[-−]?[A-Za-z0-9_])(?:[A-Za-z0-9_\[\](){}.,+\-−*\/<>=≤≥≠!%&|:;'" ]*[A-Za-z0-9_\])}])?/g;
+const OPEN={')':'(',']':'[','}':'{'};
+const EXCL='script,style,pre,code,input,textarea,svg,.xc,.tx,.codein,.gcode,.gr-code,.pcells,.tcells,.xcells,.gcell,.tcell,.xcell,.cols,.gr-grid,.brand,[contenteditable]';
+function bal(t,o,c){let d=0;for(let i=0;i<t.length;i++){const ch=t[i];if(ch===o)d++;else if(ch===c)d--;}return d;}
+function wrap(m){
+  let s=m,tail='';
+  while(/[\])}]$/.test(s)){const ch=s.slice(-1);if(bal(s,OPEN[ch],ch)<0){tail=ch+tail;s=s.slice(0,-1);}else break;}
+  const t=s.match(/[\s.,:;]+$/);if(t){tail=t[0]+tail;s=s.slice(0,s.length-t[0].length);}
+  if(!/[A-Za-z0-9]/.test(s))return m;
+  return LRI+s+PDI+tail;
+}
+function fixNode(n){
+  const d=n.data;
+  if(!d||d.indexOf(LRI)>=0||!/[\u0600-\u06FF]/.test(d))return;   /* فقط النصوص التي تحوي عربياً */
+  const p=n.parentElement;if(!p||p.closest(EXCL))return;
+  const nd=d.replace(RE,wrap);
+  if(nd!==d)n.data=nd;
+}
+function walk(root){
+  if(root.nodeType===3){fixNode(root);return;}
+  if(root.nodeType!==1||root.matches(EXCL))return;
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+  let n;while((n=w.nextNode()))fixNode(n);
+}
+let q=new Set(),sched=false;
+function flush(){sched=false;const a=Array.from(q);q=new Set();obs.disconnect();a.forEach(function(n){if(n.isConnected)walk(n);});obs.observe(document.body,CFG);}
+const CFG={childList:true,subtree:true,characterData:true};
+const obs=new MutationObserver(function(ms){
+  ms.forEach(function(m){
+    if(m.type==='characterData')q.add(m.target);
+    else m.addedNodes.forEach(function(n){q.add(n);});
+  });
+  if(!sched){sched=true;(window.requestAnimationFrame||setTimeout)(flush);}
+});
+walk(document.body);obs.observe(document.body,CFG);
 })();
 </script>
 </body></html>
