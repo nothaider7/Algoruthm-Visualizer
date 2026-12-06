@@ -427,6 +427,11 @@ pre,.gcode{overflow-x:auto;-webkit-overflow-scrolling:touch}
 .ls-s{font-family:var(--f-mono);letter-spacing:.06em}.ls-f{color:var(--muted);margin-inline-start:auto}
 .hc-wrap{flex:1 1 100%;min-width:min(100%,640px);display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;direction:ltr}.hc-wrap:empty{display:none}
 .hc-card{border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:8px 10px}.hc-card h4{margin:0 0 4px;font-size:.85rem;font-weight:600;color:var(--muted);direction:rtl;text-align:start}
+.trace{overflow:auto;max-height:430px;border:1px solid var(--line);border-radius:8px;direction:ltr}
+.trace table{border-collapse:collapse;width:100%;font-family:var(--f-mono);font-size:12.5px;font-variant-numeric:tabular-nums}
+.trace th{position:sticky;top:0;background:var(--surface2);text-align:left;padding:6px 10px;font-weight:600;white-space:nowrap}
+.trace td{padding:5px 10px;border-top:1px solid var(--line);white-space:nowrap}
+.trace tr.cur td{background:var(--hl);font-weight:600}
 .pseudo h4{margin:0 0 6px;font-size:1.02rem}.pseudo .ps-p,.pseudo .ps-note{margin:0 0 10px;color:var(--muted);line-height:1.6;text-align:left}.pseudo .ps-note{margin:10px 0 0}.pseudo .ps-code{margin:0;padding:12px 14px;background:var(--surface2);border:1px solid var(--line);border-radius:8px;overflow:auto;max-height:430px;font-family:var(--f-mono);font-size:12.5px;line-height:1.75;white-space:pre;text-align:left;direction:ltr}
 .hc-wrap{order:-1}.ls-bsvg{flex:0 0 auto;width:min(100%,340px);direction:ltr}.ls-bsvg svg{width:100%;height:auto;display:block}.ls-bsvg text{font-size:10px;fill:var(--muted);font-family:var(--f-mono)}.ls-bsvg text.bd-cap{font-size:11px;fill:var(--ink)}
 .hc-card svg{width:100%;height:auto;display:block}.hc-card text{font-size:10px;fill:var(--muted);font-family:var(--f-mono)}.hc-card text.hc-b{fill:var(--ink);font-weight:700}
@@ -759,6 +764,7 @@ pre,.gcode{overflow-x:auto;-webkit-overflow-scrolling:touch}
   </section>
 <section id="bguide" hidden></section>
 <section id="gcdguide" hidden aria-label="شرح خوارزمية GCD ومصدر العرض"></section>
+<section id="insguide" hidden aria-label="شرح Decrease and Conquer وInsertion Sort"></section>
 <section id="freqguide" hidden aria-label="شرح طريقة عدّ التكرار"></section>
 <section id="asymguide" hidden aria-label="شرح الرموز المقاربة"></section>
 <section id="graphguide" hidden aria-label="البحث في الرسوم: BFS وDFS وA*"></section>
@@ -2739,7 +2745,7 @@ function renderIntro(){
   });
   box.appendChild(dl);
   box.appendChild(h('p','note',I18N.algoText(a,'note')));
-  if(a.id==='quick'||a.id==='binary'||a.id==='gcd'||a.id==='gcd_sub'){
+  if(a.id==='quick'||a.id==='binary'||a.id==='gcd'||a.id==='gcd_sub'||a.id==='insertion'){
     const gb=h('button','btn primary',I18N.L('شرح تفصيلي تفاعلي','Interactive detailed guide'));gb.type='button';
     gb.style.justifySelf='start';
     gb.addEventListener('click',function(){location.hash=(a.id==='gcd_sub'?'gcd':a.id)+'-guide';});
@@ -2981,7 +2987,7 @@ renderNav();
 setRaw(S.raw);
 $('#target').value=String(S.target);
 const h0=location.hash.slice(1);
-if(BY[h0])S.algoId=h0;else if(h0==='quick-guide')S.algoId='quick';else if(h0==='binary-guide')S.algoId='binary';else if(h0==='gcd-guide')S.algoId='gcd';
+if(BY[h0])S.algoId=h0;else if(h0==='quick-guide')S.algoId='quick';else if(h0==='binary-guide')S.algoId='binary';else if(h0==='gcd-guide')S.algoId='gcd';else if(h0==='insertion-guide')S.algoId='insertion';
 select(S.algoId,true);
 })();
 </script>
@@ -3547,7 +3553,7 @@ function route(){
   const on=location.hash.slice(1)==='gcd-guide',was=!box.hidden;
   box.hidden=!on;
   if(on){shell.hidden=true;if(guide)guide.hidden=true;if(bguide)bguide.hidden=true;renderGuide();window.scrollTo(0,0);}
-  else if(was){const x=location.hash.slice(1);if(x!=='quick-guide'&&x!=='binary-guide')shell.hidden=false;}
+  else if(was){const x=location.hash.slice(1);if(x!=='quick-guide'&&x!=='binary-guide'&&x!=='insertion-guide')shell.hidden=false;}
 }
 window.addEventListener('hashchange',route);
 window.addEventListener('av-lang',function(){if(!box.hidden)renderGuide();});
@@ -3757,6 +3763,236 @@ route();
 })();
 </script>
 
+<script id="ins-guide-js">
+/* ============ شرح Decrease and Conquer / Insertion Sort التفاعلي (ثنائي اللغة) بنفس تنسيق شرح Quick Sort ============ */
+(function(){
+'use strict';
+const $=function(s){return document.querySelector(s);};
+function h(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;}
+const LG=function(){return I18N.lang()==='en';};
+const G=function(ar,en){return LG()?en:ar;};
+const shell=$('#shell'),box=$('#insguide');
+let ARR=[5,2,4,6,1,3],pk=0,BD=null,CONS='2 23 5 78 0 13 77',errMsg='';const TS={dc:0,im:0};
+function parseList(t,min,max){
+  const v=String(t).split(/[\s,،;]+/).filter(Boolean).map(function(x){return parseInt(x,10);}).filter(function(x){return isFinite(x);}).map(function(x){return Math.max(-999,Math.min(999,x));});
+  return v.length>=min?v.slice(0,max):null;
+}
+const fmt=function(a){return '['+a.map(function(x){return x===null?'_':x;}).join(', ')+']';};
+
+function route(){
+  const on=location.hash.slice(1)==='insertion-guide',was=!box.hidden;
+  box.hidden=!on;
+  if(on){
+    shell.hidden=true;
+    ['guide','bguide','gcdguide','freqguide','asymguide','graphguide'].forEach(function(i){const e=document.getElementById(i);if(e)e.hidden=true;});
+    renderGuide();if(!was)window.scrollTo(0,0);
+  }else if(was){
+    const x=location.hash.slice(1);
+    if(!/^(quick|binary|gcd|insertion)-guide$|^freq-guide$|^asymptotic-guide$|^graph/.test(x))shell.hidden=false;
+  }
+}
+window.addEventListener('hashchange',route);
+window.addEventListener('av-lang',function(){if(!box.hidden)renderGuide();});
+
+/* ---- خطوات مثال Insertion Sort: كل رسالة [عربي, English] ---- */
+function build(arr){
+  const n=arr.length,w=arr.slice(),steps=[],rows=[];let comps=0,shifts=0;
+  const mk=function(upTo,marks){const c=[];for(let k=0;k<n;k++)c.push(k<=upTo?'lf':'');Object.keys(marks||{}).forEach(function(k){c[k]=marks[k];});return c;};
+  const push=function(o){steps.push(Object.assign({a:w.slice(),key:null,rows:rows.slice(),ptr:{}},o));};
+  push({cl:mk(0),msg:['نبدأ: نعدّ العنصر الأول ('+w[0]+') مصفوفة مرتّبة بحجم 1، ونأخذ بقية العناصر واحداً تلو الآخر.','Start: treat the first element ('+w[0]+') as a sorted array of size 1, then take the remaining elements one by one.']});
+  for(let i=1;i<n;i++){
+    const key=w[i],before=w.slice(),js=[],moved=[];let hole=i;
+    w[i]=null;
+    push({key:key,cl:mk(i-1,(function(){const m={};m[i]='pv';return m;})()),ptr:(function(){const p={};p[i]=G('المفتاح','key');return p;})(),
+      msg:['الدورة '+i+': نأخذ المفتاح key = '+key+' ونقارنه بالجزء المرتّب ('+fmt(before.slice(0,i))+') من اليمين إلى اليسار.','Pass '+i+': take key = '+key+' and compare it with the sorted part ('+fmt(before.slice(0,i))+') moving right to left.']});
+    let j=i-1;
+    while(j>=0){
+      js.push(j);comps++;
+      const mC={};mC[hole]='pv';mC[j]='cmp';
+      const pC={};pC[hole]=G('المفتاح','key');pC[j]='j='+j;
+      push({key:key,cl:mk(i-1,mC),ptr:pC,msg:['مقارنة: a['+j+'] = '+w[j]+' '+(w[j]>key?'>':'≤')+' '+key+(w[j]>key?'، إذن نزيحه خانة إلى اليمين.':'، إذن وجدنا المكان الصحيح ونتوقف.'),'Compare: a['+j+'] = '+w[j]+' '+(w[j]>key?'>':'≤')+' '+key+(w[j]>key?', so shift it one place to the right.':', so we found the correct place and stop.')]});
+      if(w[j]>key){
+        w[hole]=w[j];w[j]=null;shifts++;moved.push(w[hole]);
+        const mS={};mS[hole]='sw';mS[j]='pv';
+        const pS={};pS[j]=G('المفتاح','key');
+        push({key:key,cl:mk(i-1,mS),ptr:pS,msg:['إزاحة: ننقل '+w[hole]+' من الخانة '+j+' إلى الخانة '+hole+'، وتصبح الخانة '+j+' فارغة بانتظار المفتاح.','Shift: move '+w[hole]+' from index '+j+' to index '+hole+'; index '+j+' is now free for the key.']});
+        hole=j;j--;
+      }else break;
+    }
+    w[hole]=key;
+    rows.push({n:i,key:key,js:js,moved:moved,pos:hole,before:before,after:w.slice()});
+    const mI={};mI[hole]='pv';const pI={};pI[hole]=String(key);
+    push({key:key,cl:mk(i,mI),ptr:pI,msg:['إدراج: نضع '+key+' في الخانة '+hole+(moved.length?' بعد إزاحة '+moved.join('، '):' دون أي إزاحة')+'. الجزء المرتّب الآن: '+fmt(w.slice(0,i+1))+'.','Insert: place '+key+' at index '+hole+(moved.length?' after shifting '+moved.join(', '):' with no shifts')+'. The sorted part is now '+fmt(w.slice(0,i+1))+'.']});
+  }
+  push({done:true,cl:mk(n-1),ptr:{},msg:['اكتمل الترتيب: '+fmt(w)+'. كل دورة أدخلت عنصراً واحداً في الجزء المرتّب.','Sorted: '+fmt(w)+'. Each pass inserted one element into the sorted part.'],
+    result:[['Sorted = '+fmt(w),'Sorted = '+fmt(w)],['عدد المقارنات: '+comps,'Comparisons: '+comps],['عدد الإزاحات: '+shifts,'Shifts: '+shifts]]});
+  return {steps:steps,rows:rows};
+}
+
+function sec(id,ar,en,lar,len){
+  const s=h('section','g-sec');s.setAttribute('aria-labelledby',id);
+  const t=h('h2','',G(ar,en));t.id=id;s.appendChild(t);
+  if(lar)s.appendChild(h('p','lead',G(lar,len)));
+  box.appendChild(s);return s;
+}
+function tabs(key,items){
+  const card=h('div','card g-card'),bar=h('div','g-tabs'),panel=h('div','g-panel');
+  bar.setAttribute('role','group');panel.setAttribute('aria-live','polite');
+  function paint(){
+    bar.textContent='';
+    items.forEach(function(it,k){
+      const b=h('button','g-tab',G(it.tab[0],it.tab[1]));b.type='button';
+      b.setAttribute('aria-pressed',k===TS[key]?'true':'false');
+      b.addEventListener('click',function(){TS[key]=k;paint();});bar.appendChild(b);
+    });
+    const it=items[TS[key]];panel.textContent='';
+    panel.appendChild(h('h3','',G(it.title[0],it.title[1])));
+    panel.appendChild(h('p','',G(it.text[0],it.text[1])));
+    if(it.code)panel.appendChild(h('pre','gcode',it.code));
+  }
+  card.appendChild(bar);card.appendChild(panel);paint();return card;
+}
+function btn(cls,ar,en,fn){const b=h('button','btn'+(cls?' '+cls:''),G(ar,en));b.type='button';b.addEventListener('click',fn);return b;}
+function bullets(list){const ul=h('ul','g-list');list.forEach(function(t){ul.appendChild(h('li','',G(t[0],t[1])));});return ul;}
+
+const PSEUDO='function InsertionSort(array A):\n    for j from 2 to length(A):\n        key = A[j]\n        i = j - 1\n        while i > 0 and A[i] > key:\n            A[i + 1] = A[i]\n            i = i - 1\n        A[i + 1] = key';
+const CPP_REC='void insertionSort(int arr[], int n) {\n    if (n <= 1) return;                 // base case\n    insertionSort(arr, n - 1);          // 1. sort the first n-1 elements\n    int key = arr[n - 1];               // 2. insert the n-th element\n    int j = n - 2;\n    while (j >= 0 && arr[j] > key) {\n        arr[j + 1] = arr[j];\n        j--;\n    }\n    arr[j + 1] = key;\n}';
+const CPP_ITER='for (int i = 1; i < n; i++) {\n    int key = arr[i];\n    int j = i - 1;\n\n    while (j >= 0 && arr[j] > key) {\n        arr[j + 1] = arr[j];\n        j--;\n    }\n    arr[j + 1] = key;\n}';
+const CPP_FULL='#include <iostream>\nusing namespace std;\n\nint main() {\n    int n;\n    cout << "Enter number of elements: ";\n    cin >> n;\n\n    int arr[n];\n    cout << "Enter the elements: \\n";\n    for (int i = 0; i < n; i++) {\n        cout << "element " << i + 1 << ": ";\n        cin >> arr[i];\n    }\n\n    // Insertion Sort Algorithm\n    for (int i = 1; i < n; i++) {\n        int key = arr[i];\n        int j = i - 1;\n\n        while (j >= 0 && arr[j] > key) {\n            arr[j + 1] = arr[j];\n            j--;\n        }\n        arr[j + 1] = key;\n    }\n\n    cout << "\\nSorted elements: ";\n    for (int i = 0; i < n; i++) {\n        cout << arr[i] << " ";\n    }\n    cout << endl;\n\n    return 0;\n}';
+
+function renderGuide(){
+  box.textContent='';BD=build(ARR);pk=Math.min(pk,BD.steps.length-1);
+
+  const bar=h('div','g-bar');bar.appendChild(btn('','العودة إلى المصوّر','Back to the visualizer',function(){location.hash='insertion';}));box.appendChild(bar);
+  const hero=h('header','g-hero');
+  hero.appendChild(h('h1','',G('Decrease and Conquer: التقليل والحل خطوة بخطوة','Decrease and Conquer: Simplifying Problems Step-by-Step')));
+  hero.appendChild(h('p','',G('نمط خوارزمي أساسي يحلّ المسائل المعقّدة بتصغيرها تدريجياً إلى حالات أبسط وأسهل، مع مثال Insertion Sort تفاعلي. إعداد: الدكتورة مريم جواد كاظم.','A fundamental algorithmic paradigm that solves complex challenges by incrementally reducing them to simpler, more manageable instances. Author: Dr. Maryam Jawad Kadhim.')));
+  box.appendChild(hero);
+
+  /* 1. ما هو Decrease and Conquer؟ */
+  let s=sec('i1','ما هو Decrease and Conquer؟','What is Decrease and Conquer?','أسلوب لحل المسائل يقلّل حجم المدخلات في كل تكرار، ثم يوسّع حل الحالة الأصغر ليحلّ المسألة الأصلية.','A problem-solving technique that reduces the input size at each iteration, then extends the smaller solution to solve the original problem.');
+  s.appendChild(tabs('dc',[
+    {tab:['1. تقليل الحجم','1. Reduce size'],title:['تقليل حجم المسألة','Reduce Problem Size'],text:['أسلوب أساسي لحل المسائل يقلّل حجم المدخلات بشكل منهجي في كل تكرار.','A core problem-solving technique that systematically reduces the input size at each iteration.']},
+    {tab:['2. النهج التزايدي','2. Incremental'],title:['النهج التزايدي','Incremental Approach'],text:['نركّز على حل نسخة واحدة أصغر من المسألة، ثم نوسّع هذا الحل ليشمل المسألة الأصلية.','We focus on solving a single smaller instance and then extend that solution to address the original problem.']},
+    {tab:['3. مبدأ الاستقراء','3. Inductive'],title:['المبدأ الاستقرائي','Inductive Principle'],text:['يُسمّى غالباً النهج التزايدي أو الاستقرائي: نبني الحل اعتماداً على حل حالة أصغر.','Often called the incremental or inductive approach: the solution is built on the solution to a smaller case.']}]));
+
+  /* 2. المقارنة مع Divide and Conquer */
+  s=sec('i2','Decrease and Conquer مقابل Divide and Conquer','Decrease and Conquer vs. Divide and Conquer','كلا النمطين يفكّك المسألة، لكن طريقة التعامل مع المسائل الفرعية تختلف جوهرياً.','Both paradigms break a problem down, but how they handle the subproblems differs significantly.');
+  const cmp=h('div','g-why');
+  function cc(ar,en,list,ear,een){const c=h('div','card g-card');c.appendChild(h('h3','',G(ar,en)));c.appendChild(bullets(list));c.appendChild(h('p','',G(ear,een)));cmp.appendChild(c);}
+  cc('Divide and Conquer','Divide and Conquer',[['يقسم المسألة إلى مسألتين فرعيتين مستقلتين أو أكثر.','Splits a problem into two or more independent subproblems.'],['يتطلب دمج حلول عدة مسائل فرعية (مثل Merge Sort).','Requires combining the solutions from multiple subproblems (e.g., Merge Sort).']],'مثال: Merge Sort يقسم المصفوفة نصفين ويرتّب كل نصف على حدة.','Example: Mergesort splits the array in half and sorts both halves separately.');
+  cc('Decrease and Conquer','Decrease and Conquer',[['يختزل المسألة إلى مسألة فرعية واحدة أصغر.','Reduces the problem to a single smaller subproblem.'],['يحوّل المسألة إلى حالة أصغر معروفة الحل (مثل Binary Search).','Transforms the problem into a known, solvable smaller instance (e.g., Binary Search).']],'مثال: Binary Search يفحص نصفاً واحداً فقط من فضاء البحث في كل خطوة.','Example: Binary Search examines only one half of the search space at each step.');
+  s.appendChild(cmp);
+
+  /* 3. التقليل بمقدار ثابت */
+  s=sec('i3','النوع الأول: التقليل بمقدار ثابت (Insertion Sort)','Variation 1: Decrease by a Constant (Insertion Sort)','يمثّل Insertion Sort تقليل حجم المسألة بعنصر واحد بالضبط في كل مرحلة.','Insertion Sort exemplifies decreasing the problem size by exactly one element at each stage.');
+  const ol=h('ol','g-steps');
+  [['رتّب n−1 عنصراً','Sort n−1 Elements','نفترض أن أول n−1 عنصراً في القائمة مرتّبة بالفعل (عودياً).','Assume the first n−1 elements of the list are already sorted recursively.'],
+   ['أدرج العنصر رقم n','Insert the n-th Element','نأخذ العنصر الأخير (رقم n) ونضعه في موضعه الصحيح داخل القائمة المرتّبة.','Take the last (n-th) element and place it into its correct position within the sorted list.'],
+   ['مصفوفة مرتّبة بحجم n','New Sorted Array (Size n)','تقلّص حجم المسألة بعنصر واحد، فصارت خوارزمية بسيطة وبديهية وأساسية في الترتيب.','The problem size is reduced by one element, making it a simple, intuitive, and foundational sorting algorithm.']].forEach(function(it,i){
+    const li=h('li','card');li.appendChild(h('span','n',String(i+1)));
+    const d=h('div');d.appendChild(h('h3','',G(it[0],it[1])));d.appendChild(h('p','',G(it[2],it[3])));li.appendChild(d);ol.appendChild(li);});
+  s.appendChild(ol);
+
+  /* 4. آلية العمل */
+  s=sec('i4','كيف يعمل Insertion Sort: الآلية خطوة بخطوة','How Insertion Sort Works: Step-by-Step Mechanics');
+  const ol2=h('ol','g-steps');
+  [['التهيئة','Initial Setup','نبدأ بافتراض أن العنصر الأول في المصفوفة مرتّب (حجم الجزء المرتّب = 1).','The algorithm begins by assuming the very first element of the array is already sorted (the sorted subarray has a size of 1).'],
+   ['اختيار العنصر التالي','Pick the Next Element','نأخذ العنصر التالي غير المرتّب ونسمّيه «المفتاح» (key) ليُدرج في الجزء المرتّب.','Take the next unsorted element and call it the "key" element to be inserted into the sorted portion.'],
+   ['المقارنة والإزاحة','Compare and Shift','نقارن المفتاح بعناصر الجزء المرتّب متحرّكين إلى الخلف، ونزيح كل عنصر أكبر من المفتاح خانة واحدة إلى اليمين.','Compare the key element with elements in the sorted subarray, moving backward. Shift all elements larger than the key one position to the right.'],
+   ['إدراج المفتاح','Insert the Key','عند إيجاد الموضع الصحيح (العنصر السابق أصغر من المفتاح) نضع المفتاح في الخانة التي فُرّغت.','Once the correct position is found (where the previous element is smaller than the key), insert the key element into the newly created space.'],
+   ['التكرار','Repeat','نكرّر حتى تُعالَج كل عناصر الجزء غير المرتّب وتصبح المصفوفة كلها مرتّبة.','Continue this process until all elements from the unsorted section have been processed and the entire array is sorted.']].forEach(function(it,i){
+    const li=h('li','card');li.appendChild(h('span','n',String(i+1)));
+    const d=h('div');d.appendChild(h('h3','',G(it[0],it[1])));d.appendChild(h('p','',G(it[2],it[3])));li.appendChild(d);ol2.appendChild(li);});
+  s.appendChild(ol2);
+
+  /* 5. المثال التفاعلي */
+  s=sec('i5','مثال: Insertion Sort خطوة بخطوة','Example: Insertion Sort Step by Step','اختر مصفوفة (أو أدخل أرقامك، من 2 إلى 10 أعداد)، ثم اضغط «التالي» لتتابع المفتاح والمقارنات والإزاحات والإدراج.','Pick an array (or enter your own, 2 to 10 numbers), then press “Next” to follow the key, comparisons, shifts and insertion.');
+  const c5=h('div','card g-card');
+  const inr=h('div','g-ctl'),ia=h('input','g-in');ia.type='text';ia.value=ARR.join(', ');ia.style.width='220px';ia.setAttribute('aria-label',G('عناصر المصفوفة','Array elements'));
+  function apply(v){const p=parseList(v,2,10);if(!p){errMsg=G('أدخل عددين على الأقل (حتى 10 أعداد صحيحة).','Enter at least two integers (up to 10).');}else{errMsg='';ARR=p;pk=0;}renderGuide();}
+  inr.appendChild(h('span','',G('المصفوفة:','Array:')));inr.appendChild(ia);
+  inr.appendChild(btn('','تطبيق','Apply',function(){apply(ia.value);}));
+  c5.appendChild(inr);
+  const pr0=h('div','g-ctl');
+  pr0.appendChild(btn('','مثال المحاضرة: 5, 2, 4, 6, 1, 3','Lecture example: 5, 2, 4, 6, 1, 3',function(){apply('5 2 4 6 1 3');}));
+  pr0.appendChild(btn('','مثال إضافي: 23, 1, 10, 5, 2','Additional example: 23, 1, 10, 5, 2',function(){apply('23 1 10 5 2');}));
+  c5.appendChild(pr0);
+  if(errMsg)c5.appendChild(h('p','pmsg',errMsg));
+  const n=ARR.length,cells=h('div','pcells');cells.style.cssText='grid-template-columns:repeat('+n+',minmax(0,1fr));max-width:'+Math.max(240,n*68)+'px';cells.setAttribute('aria-label',G('عناصر المصفوفة','array elements'));c5.appendChild(cells);
+  const lg=h('ul','g-legend');lg.setAttribute('aria-label',G('دليل الألوان','Color legend'));
+  [['var(--st-done)','الجزء المرتّب','Sorted part'],['var(--st-pivot)','موضع المفتاح (الخانة الفارغة _)','Key position (free slot _)'],['var(--st-cmp)','العنصر المقارَن','Compared element'],['var(--st-swap)','عنصر أُزيح للتوّ','Just shifted']].forEach(function(x){
+    const li=h('li');const i=h('i');i.style.borderColor=x[0];li.appendChild(i);li.appendChild(document.createTextNode(G(x[1],x[2])));lg.appendChild(li);});
+  c5.appendChild(lg);
+  const msg=h('p','pmsg');msg.setAttribute('aria-live','polite');c5.appendChild(msg);
+  const ctl=h('div','g-ctl'),grp=h('div','grp'),cnt=h('span','g-count'),kb=h('span','g-count');
+  const bR=btn('','إعادة','Reset',function(){pk=0;drawEx();}),bP=btn('','السابق','Previous',function(){if(pk>0){pk--;drawEx();}}),bN=btn('primary','التالي','Next',function(){if(pk<BD.steps.length-1){pk++;drawEx();}});
+  grp.appendChild(bR);grp.appendChild(bP);grp.appendChild(bN);ctl.appendChild(grp);ctl.appendChild(cnt);ctl.appendChild(kb);
+  ctl.appendChild(btn('','جرّبها في المصوّر','Try it in the visualizer',function(){window.dispatchEvent(new CustomEvent('av-load',{detail:ARR.slice()}));location.hash='insertion';}));
+  c5.appendChild(ctl);
+  const tr=h('div','trace');tr.tabIndex=0;tr.setAttribute('aria-label',G('جدول خطوات الإدراج','Insertion steps table'));
+  const tbl=h('table'),th=h('thead'),thr=h('tr');
+  ['#',G('العنصر (key)','Key Element'),G('مؤشر المقارنة (j)','Comparison Index (j)'),G('الإجراء','Action Taken'),G('حالة المصفوفة بعد الخطوة','Array State After Step')].forEach(function(t){thr.appendChild(h('th','',t));});
+  th.appendChild(thr);tbl.appendChild(th);const tb=h('tbody');tbl.appendChild(tb);tr.appendChild(tbl);c5.appendChild(tr);
+  const res=h('div','pres');c5.appendChild(res);
+  s.appendChild(c5);
+  function drawEx(){
+    const st=BD.steps[pk];cells.textContent='';
+    st.a.forEach(function(v,k){
+      const col=h('div','pc'),cls='gcell'+(st.cl[k]?' '+st.cl[k]:'');
+      col.appendChild(h('div',cls,v===null?'_':String(v)));col.appendChild(h('div','gidx',String(k)));
+      col.appendChild(h('div','gptr',st.ptr[k]||''));cells.appendChild(col);});
+    msg.textContent=G(st.msg[0],st.msg[1]);cnt.textContent=(pk+1)+' / '+BD.steps.length;
+    kb.textContent=st.key!==null?'key = '+st.key:'';
+    bP.disabled=pk===0;bN.disabled=pk===BD.steps.length-1;
+    tb.textContent='';
+    st.rows.forEach(function(r,i){
+      const row=h('tr',i===st.rows.length-1&&!st.done&&/^(إدراج|Insert)/.test(st.msg[LG()?1:0])?'cur':'');
+      [r.n,r.key,r.js.length?r.js.join(' → '):'-',r.moved.length?G('إزاحة '+r.moved.join(', '),'shift '+r.moved.join(', ')):G('لا إزاحة','no shift'),fmt(r.before)+' → '+G('إدراج ','insert ')+r.key+G(' في الخانة ',' at index ')+r.pos+' → '+fmt(r.after)].forEach(function(c){row.appendChild(h('td','',String(c)));});tb.appendChild(row);});
+    if(st.result){res.hidden=false;res.textContent='';st.result.forEach(function(l){res.appendChild(h('div','',G(l[0],l[1])));});}else res.hidden=true;
+  }
+  drawEx();
+  s.appendChild(h('h3','',G('مثال إضافي: [23, 1, 10, 5, 2]','Additional example: [23, 1, 10, 5, 2]')));
+  s.appendChild(bullets([['المفتاح 1 يتحرك قبل 23.','Key 1 moves before 23.'],['المفتاح 10 يتحرك بين 1 و 23.','Key 10 moves between 1 and 23.'],['المفتاح 5 يتحرك بين 1 و 10.','Key 5 moves between 1 and 10.'],['المفتاح 2 يتحرك بين 1 و 5.','Key 2 moves between 1 and 5.'],['تُرتَّب المصفوفة في مكانها (in place) ويبقى الجزء الأمامي مرتّباً دائماً.','The array is sorted in place, with the front section always remaining ordered.']]));
+
+  /* 6. شبه الكود والتعقيد */
+  s=sec('i6','شبه الكود والتعقيد','Insertion Sort Pseudocode & Complexity','شبه كود عام يلخّص منطق الخوارزمية ويُظهر الحلقتين المتداخلتين المستخدمتين في المقارنة والإدراج.','This generalized pseudocode summarizes the logic of the algorithm, illustrating the nested loop structure used for comparison and insertion.');
+  s.appendChild(h('pre','gcode',PSEUDO));
+  const mt=h('div','g-metrics');
+  [['O(n²)','أسوأ حالة (زمن)','Worst-Case Time','مثلاً عندما تكون المصفوفة مرتّبة عكسياً: كل مفتاح يُقارن ويُزاح عبر كل الجزء المرتّب.','e.g., the array is reverse-sorted: every key is compared with and shifted past the whole sorted part.'],
+   ['O(n)','أفضل حالة (زمن)','Best-Case Time','المصفوفة مرتّبة أصلاً: مقارنة واحدة لكل مفتاح ودون إزاحات.','The array is already sorted: one comparison per key and no shifts.'],
+   ['O(1)','المساحة الإضافية','Auxiliary Space','خوارزمية ترتيب في المكان (in-place) لا تحتاج مصفوفة مساعدة.','It is an in-place sorting algorithm, so it needs no helper array.']].forEach(function(m){
+    const c=h('div','card g-metric');c.appendChild(h('div','big',m[0]));c.appendChild(h('h3','',G(m[1],m[2])));c.appendChild(h('p','',G(m[3],m[4])));mt.appendChild(c);});
+  s.appendChild(mt);
+
+  /* 7. طرق التنفيذ */
+  s=sec('i7','طرق التنفيذ: عودية مقابل تكرارية','Implementation Approaches: Recursive vs. Iterative','يمكن تنفيذ حلول Decrease and Conquer بطريقتين رئيسيتين حسب بنية المسألة والكفاءة المطلوبة.','Decrease and Conquer solutions can be implemented in two primary ways, depending on the problem’s structure and required efficiency.');
+  s.appendChild(tabs('im',[
+    {tab:['من الأعلى (عودية)','Top-Down (Recursive)'],title:['Top-Down (Recursive)','Top-Down (Recursive)'],text:['نبدأ بالمسألة الأصلية ونستدعي الدالة عودياً بمدخلات أصغر حتى نصل إلى الحالة الأساسية. الميزة: غالباً أكثر أناقة وأسهل فهماً من الناحية المفاهيمية.','Starts with the original problem and recursively calls the function with a smaller input until the base case is reached. Pros: often more elegant and easier to grasp conceptually.'],code:CPP_REC},
+    {tab:['من الأسفل (تكرارية)','Bottom-Up (Iterative)'],title:['Bottom-Up (Iterative)','Bottom-Up (Iterative)'],text:['نبدأ من أصغر مسألة فرعية سهلة الحل ونبني الحل تدريجياً حتى نصل إلى حجم المسألة الأصلية. الميزة: تتجنّب كلفة الاستدعاءات العودية وغالباً أكفأ عملياً.','Starts from the smallest, easily solvable subproblem and builds the solution incrementally up to the original problem size. Pros: avoids recursion overhead, often more efficient in practice.'],code:CPP_ITER}]));
+
+  /* 8. محاكاة تشغيل C++ */
+  s=sec('i8','تنفيذ C++ ومخرجات التشغيل','C++ Implementation & Execution Output','الكود المصدري (main.cpp) ثم محاكاة لتشغيله: أدخل أي أعداد لترى المخرجات كما تظهر في شاشة الأوامر.','The source code (main.cpp), then a simulation of running it: enter any numbers to see the output as it would appear in a terminal.');
+  s.appendChild(h('pre','gcode',CPP_FULL));
+  const c8=h('div','card g-card'),r8=h('div','g-ctl'),i8=h('input','g-in'),term=h('pre','gterm');
+  i8.type='text';i8.value=CONS;i8.style.width='260px';i8.setAttribute('aria-label',G('العناصر','elements'));
+  function run(){
+    const p=parseList(i8.value,1,20)||[];CONS=p.join(' ');const q=p.slice();
+    for(let i=1;i<q.length;i++){const k=q[i];let j=i-1;while(j>=0&&q[j]>k){q[j+1]=q[j];j--;}q[j+1]=k;}
+    let t='Enter number of elements: '+p.length+'\nEnter the elements: \n';
+    p.forEach(function(v,i){t+='element '+(i+1)+': '+v+'\n';});
+    term.textContent=t+'\nSorted elements: '+q.join(' ')+' \n\nProcess exited with return value 0\nPress any key to continue . . .';
+  }
+  r8.appendChild(h('span','',G('العناصر:','Elements:')));r8.appendChild(i8);r8.appendChild(btn('primary','تشغيل','Run',run));c8.appendChild(r8);
+  const pr8=h('div','g-ctl');
+  [['2 23 5 78 0 13 77','مثال الملف: 7 عناصر','Document example: 7 elements'],['9 8 7 6 5 4 3 2 1','مرتّبة عكسياً (أسوأ حالة)','Reverse-sorted (worst case)'],['1 2 3 4 5 6','مرتّبة أصلاً (أفضل حالة)','Already sorted (best case)']].forEach(function(p){
+    pr8.appendChild(btn('',p[1],p[2],function(){i8.value=p[0];run();}));});
+  c8.appendChild(pr8);c8.appendChild(term);run();s.appendChild(c8);
+}
+route();
+})();
+</script>
+
 <script id="freq-js">
 /* ============ شرح طريقة عدّ التكرار (Frequency Count) ============ */
 (function(){
@@ -3800,7 +4036,7 @@ function route(){
   const on=location.hash.slice(1)==='freq-guide',was=!box.hidden;
   box.hidden=!on;
   if(on){shell.hidden=true;['guide','bguide','gcdguide'].forEach(function(i){const e=document.getElementById(i);if(e)e.hidden=true;});render();window.scrollTo(0,0);}
-  else if(was){const x=location.hash.slice(1);if(x!=='quick-guide'&&x!=='binary-guide'&&x!=='gcd-guide'&&x!=='asymptotic-guide')shell.hidden=false;}
+  else if(was){const x=location.hash.slice(1);if(x!=='quick-guide'&&x!=='binary-guide'&&x!=='gcd-guide'&&x!=='insertion-guide'&&x!=='asymptotic-guide')shell.hidden=false;}
 }
 window.addEventListener('hashchange',route);
 window.addEventListener('av-lang',function(){if(!box.hidden)render();});
@@ -3896,7 +4132,7 @@ function route(){
   const on=location.hash.slice(1)==='asymptotic-guide',was=!box.hidden;
   box.hidden=!on;
   if(on){shell.hidden=true;['guide','bguide','gcdguide','freqguide'].forEach(function(i){const e=document.getElementById(i);if(e)e.hidden=true;});render();window.scrollTo(0,0);}
-  else if(was){const x=location.hash.slice(1);if(x!=='quick-guide'&&x!=='binary-guide'&&x!=='gcd-guide'&&x!=='freq-guide')shell.hidden=false;}
+  else if(was){const x=location.hash.slice(1);if(x!=='quick-guide'&&x!=='binary-guide'&&x!=='gcd-guide'&&x!=='insertion-guide'&&x!=='freq-guide')shell.hidden=false;}
 }
 window.addEventListener('hashchange',route);
 window.addEventListener('av-lang',function(){if(!box.hidden)render();});
@@ -5238,11 +5474,11 @@ function build(){
 }
 
 /* ---------- التوجيه ---------- */
-function isGuide(x){return /^(quick|binary|gcd)-guide$|^freq-guide$|^asymptotic-guide$|^graph(-[a-z]+)?$/.test(x);}
+function isGuide(x){return /^(quick|binary|gcd|insertion)-guide$|^freq-guide$|^asymptotic-guide$|^graph(-[a-z]+)?$/.test(x);}
 function route(){
   const x=location.hash.slice(1),m=x.match(/^graph(?:-([a-z]+))?$/),on=!!m,was=!box.hidden;
   if(on){
-    shell.hidden=true;['guide','bguide','gcdguide','freqguide','asymguide'].forEach(function(i){const e=document.getElementById(i);if(e)e.hidden=true;});
+    shell.hidden=true;['guide','bguide','gcdguide','insguide','freqguide','asymguide'].forEach(function(i){const e=document.getElementById(i);if(e)e.hidden=true;});
     box.hidden=false;
     if(m[1]&&AL[m[1]])AK=m[1];
     if(!was){build();window.scrollTo(0,0);}
