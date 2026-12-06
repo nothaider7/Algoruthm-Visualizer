@@ -196,11 +196,6 @@ input[type=range]{width:100%;min-height:32px;accent-color:var(--accent);margin:0
 .ln .no{color:var(--muted);text-align:right;padding-right:12px;user-select:none}
 .ln .tx{padding-right:16px}
 .ln.on{background:var(--hl);box-shadow:inset 3px 0 0 var(--accent)}
-.trace{overflow:auto;max-height:430px;border:1px solid var(--line);border-radius:8px;direction:ltr}
-.trace table{border-collapse:collapse;width:100%;font-family:var(--f-mono);font-size:12.5px;font-variant-numeric:tabular-nums}
-.trace th{position:sticky;top:0;background:var(--surface2);text-align:left;padding:6px 10px;font-weight:600;white-space:nowrap}
-.trace td{padding:5px 10px;border-top:1px solid var(--line);white-space:nowrap}
-.trace tr.cur td{background:var(--hl);font-weight:600}
 
 @media (max-width:900px){
   .shell{grid-template-columns:minmax(0,1fr);gap:18px}
@@ -432,6 +427,7 @@ pre,.gcode{overflow-x:auto;-webkit-overflow-scrolling:touch}
 .ls-s{font-family:var(--f-mono);letter-spacing:.06em}.ls-f{color:var(--muted);margin-inline-start:auto}
 .hc-wrap{flex:1 1 100%;min-width:min(100%,640px);display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;direction:ltr}.hc-wrap:empty{display:none}
 .hc-card{border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:8px 10px}.hc-card h4{margin:0 0 4px;font-size:.85rem;font-weight:600;color:var(--muted);direction:rtl;text-align:start}
+.pseudo h4{margin:0 0 6px;font-size:1.02rem}.pseudo .ps-p,.pseudo .ps-note{margin:0 0 10px;color:var(--muted);line-height:1.6;text-align:left}.pseudo .ps-note{margin:10px 0 0}.pseudo .ps-code{margin:0;padding:12px 14px;background:var(--surface2);border:1px solid var(--line);border-radius:8px;overflow:auto;max-height:430px;font-family:var(--f-mono);font-size:12.5px;line-height:1.75;white-space:pre;text-align:left;direction:ltr}
 .hc-wrap{order:-1}.ls-bsvg{flex:0 0 auto;width:min(100%,340px);direction:ltr}.ls-bsvg svg{width:100%;height:auto;display:block}.ls-bsvg text{font-size:10px;fill:var(--muted);font-family:var(--f-mono)}.ls-bsvg text.bd-cap{font-size:11px;fill:var(--ink)}
 .hc-card svg{width:100%;height:auto;display:block}.hc-card text{font-size:10px;fill:var(--muted);font-family:var(--f-mono)}.hc-card text.hc-b{fill:var(--ink);font-weight:700}
 /* البحث التنافسي */
@@ -617,11 +613,8 @@ pre,.gcode{overflow-x:auto;-webkit-overflow-scrolling:touch}
           <div id="code" class="code" tabindex="0" aria-label="الكود مع إبراز السطر الحالي"><div class="codein" id="codein"></div></div>
         </div>
         <div class="card lc">
-          <h3>جدول التتبع (Trace)</h3>
-          <div id="trace" class="trace" tabindex="0" aria-label="قيم المتغيرات في كل خطوة">
-            <table><thead><tr id="traceHead"></tr></thead><tbody id="traceBody"></tbody></table>
-          </div>
-          <p class="info">يعرض آخر 40 خطوة حتى الخطوة الحالية. الكود وجدول التتبع يتبعان الخوارزمية الأولى.</p>
+          <h3>الكود الوهمي (Pseudocode)</h3>
+          <div id="pseudo" class="pseudo" dir="ltr"></div>
         </div>
       </section>
     </main>
@@ -840,13 +833,14 @@ static void bubbleSort(int[] a) {           //@start
 cpp:`
 #include <iostream>
 using namespace std;
-void bubble(int arr[], int size) {                      //@start
-    for (int step = 0; step < size - 1; step++) {       //@outer
-        for (int i = 0; i < size - step - 1; i++) {     //@inner
-            if (arr[i] > arr[i + 1]) {                  //@cmp
-                int temp = arr[i];                      //@swap
-                arr[i] = arr[i + 1];                    //@swap
-                arr[i + 1] = temp;                      //@swap
+
+void bubble(int arr[], int size) {                  //@start
+    for (int step = 0; step < size - 1; step++) {   //@outer
+        for (int i = 0; i < size - step - 1; i++) { //@inner
+            if (arr[i] > arr[i + 1]) {              //@cmp
+                int temp = arr[i];                  //@swap
+                arr[i] = arr[i + 1];                //@swap
+                arr[i + 1] = temp;                  //@swap
             }
         }
     }
@@ -2077,8 +2071,6 @@ const EN={
 'عنصر عادي':'Normal element','مقارنة':'Comparison','تبديل أو كتابة':'Swap or write',
 'محور أو أصغر حالي':'Pivot or current minimum','مثبّت في مكانه':'In final position','وُجد':'Found','خارج النطاق':'Out of range',
 'الكود الكامل':'Full code',
-'جدول التتبع (Trace)':'Trace table',
-'يعرض آخر 40 خطوة حتى الخطوة الحالية. الكود وجدول التتبع يتبعان الخوارزمية الأولى.':'Shows up to the last 40 steps. The code and the trace table follow the first algorithm.',
 'لغة البرمجة':'Programming language',
 'الكود مع إبراز السطر الحالي':'Code with the current line highlighted',
 'قيم المتغيرات في كل خطوة':'Variable values at each step',
@@ -2502,6 +2494,184 @@ function play(){
 
 /* ---- الكود والتتبع ---- */
 let codeNodes=[];
+const PSEUDO={
+'bubble':{t:`Bubble Sort Pseudocode`,p:`Compare each pair of neighbours and swap them when they are out of order; after every pass the largest remaining element settles at the end.`,c:`function BubbleSort(array A):
+    n = length(A)
+    for step from 0 to n - 2:
+        for i from 0 to n - step - 2:
+            if A[i] > A[i + 1]:
+                swap(A[i], A[i + 1])`},
+'selection':{t:`Selection Sort Pseudocode`,p:`Find the smallest element of the unsorted part and swap it into the first position of that part.`,c:`function SelectionSort(array A):
+    n = length(A)
+    for i from 0 to n - 2:
+        min = i
+        for j from i + 1 to n - 1:
+            if A[j] < A[min]:
+                min = j
+        swap(A[i], A[min])`},
+'insertion':{t:`Insertion Sort Pseudocode`,p:`This generalized pseudocode summarizes the logic for the Insertion Sort algorithm, illustrating the nested loop structure used for comparison and insertion.`,c:`function InsertionSort(array A):
+    for j from 2 to length(A):
+        key = A[j]
+        i = j - 1
+        while i > 0 and A[i] > key:
+            A[i + 1] = A[i]
+            i = i - 1
+        A[i + 1] = key`},
+'merge':{t:`Merge Sort Pseudocode`,p:`Split the array in half, sort each half recursively, then merge the two sorted halves.`,c:`function MergeSort(array A, lo, hi):
+    if lo >= hi:
+        return
+    mid = (lo + hi) / 2
+    MergeSort(A, lo, mid)
+    MergeSort(A, mid + 1, hi)
+    Merge(A, lo, mid, hi)
+
+function Merge(array A, lo, mid, hi):
+    L = copy of A[lo..mid]
+    R = copy of A[mid + 1..hi]
+    i = 0, j = 0, k = lo
+    while i < length(L) and j < length(R):
+        if L[i] <= R[j]:
+            A[k] = L[i]
+            i = i + 1
+        else:
+            A[k] = R[j]
+            j = j + 1
+        k = k + 1
+    copy the remaining elements of L (or R) into A`},
+'quick':{t:`Quick Sort Pseudocode`,p:`Choose the last element as pivot, move smaller elements to its left, then sort both sides recursively.`,c:`function QuickSort(array A, lo, hi):
+    if lo < hi:
+        pivot = A[hi]
+        i = lo - 1
+        for j from lo to hi - 1:
+            if A[j] < pivot:
+                i = i + 1
+                swap(A[i], A[j])
+        swap(A[i + 1], A[hi])      // pivot reaches its final place
+        QuickSort(A, lo, i)
+        QuickSort(A, i + 2, hi)`},
+'heap':{t:`Heap Sort Pseudocode`,p:`Build a max-heap, then repeatedly move the root (the largest element) to the end and restore the heap.`,c:`function Heapify(array A, n, i):
+    largest = i
+    l = 2 * i + 1
+    r = 2 * i + 2
+    if l < n and A[l] > A[largest]:
+        largest = l
+    if r < n and A[r] > A[largest]:
+        largest = r
+    if largest != i:
+        swap(A[i], A[largest])
+        Heapify(A, n, largest)
+
+function HeapSort(array A):
+    n = length(A)
+    for i from n / 2 - 1 down to 0:
+        Heapify(A, n, i)
+    for end from n - 1 down to 1:
+        swap(A[0], A[end])
+        Heapify(A, end, 0)`},
+'counting':{t:`Counting Sort Pseudocode`,p:`Count how many times each value occurs, then write the values back in increasing order.`,c:`function CountingSort(array A):
+    count = array of zeros, size max(A) + 1
+    for each x in A:
+        count[x] = count[x] + 1
+    k = 0
+    for v from 0 to max(A):
+        while count[v] > 0:
+            A[k] = v
+            k = k + 1
+            count[v] = count[v] - 1`},
+'radix':{t:`Radix Sort Pseudocode`,p:`Sort the numbers digit by digit, from the least significant digit to the most significant, using a stable counting pass.`,c:`function RadixSort(array A):
+    exp = 1
+    while max(A) / exp > 0:
+        count = array of 10 zeros
+        for each x in A:
+            count[(x / exp) mod 10] = count[(x / exp) mod 10] + 1
+        for d from 1 to 9:
+            count[d] = count[d] + count[d - 1]
+        out = array of size length(A)
+        for x in A, from last to first:
+            d = (x / exp) mod 10
+            count[d] = count[d] - 1
+            out[count[d]] = x
+        A = out
+        exp = exp * 10`},
+'linear':{t:`Linear Search Pseudocode`,p:`Check the elements one by one until the target is found or the array ends.`,c:`function LinearSearch(array A, target):
+    for i from 0 to length(A) - 1:
+        if A[i] == target:
+            return i               // Target found
+    return -1                      // Target not found`},
+'binary':{t:`Pseudocode Example (Iterative Implementation)`,p:`This structure clearly outlines the logic using a loop to manage the search boundaries.`,c:`function binarySearch(array, target):
+    low = 0
+    high = length(array) - 1
+
+    while low <= high:
+        mid = (low + high) / 2
+
+        if array[mid] == target:
+            return mid             // Target found
+
+        else if array[mid] < target:
+            low = mid + 1          // Search the right half
+
+        else:                      // array[mid] > target
+            high = mid - 1         // Search the left half
+
+    return -1                      // Target not found`},
+'jump':{t:`Jump Search Pseudocode`,p:`Jump ahead in blocks of size √n until passing the target, then scan linearly inside the last block.`,c:`function JumpSearch(array A, target):
+    n = length(A)
+    block = floor(sqrt(n))
+    prev = 0
+    step = block
+    while A[min(step, n) - 1] < target:
+        prev = step
+        step = step + block
+        if prev >= n:
+            return -1
+    for i from prev to min(step, n) - 1:
+        if A[i] == target:
+            return i
+        if A[i] > target:
+            break
+    return -1`},
+'interpolation':{t:`Interpolation Search Pseudocode`,p:`Estimate where the target should be from its value (instead of always probing the middle), then narrow the range.`,c:`function InterpolationSearch(array A, target):
+    lo = 0
+    hi = length(A) - 1
+    while lo <= hi and A[lo] <= target <= A[hi]:
+        if A[lo] == A[hi]:
+            return lo
+        pos = lo + (target - A[lo]) * (hi - lo) / (A[hi] - A[lo])
+        if A[pos] == target:
+            return pos
+        else if A[pos] < target:
+            lo = pos + 1
+        else:
+            hi = pos - 1
+    return -1`},
+'gcd':{t:`GCD Algorithm Pseudocode Explained`,p:`The pseudocode for the GCD algorithm can be summarized as follows:`,c:`1. Input: Two integers, a and b.
+2. While b ≠ 0:
+     - Set temp = b
+     - Set b = a mod b
+     - Set a = temp
+3. Output: The value of a, which is the GCD.`,n:`This structured approach allows clear understanding and implementation in coding languages.`},
+'gcd_sub':{t:`Subtraction GCD Pseudocode`,p:`Repeatedly subtract the smaller number from the larger one until the two numbers are equal.`,c:`function GCDSubtraction(a, b):
+    while a != b:
+        if a > b:
+            a = a - b
+        else:
+            b = b - a
+    return a`},
+'divide':{t:`Division Function Pseudocode`,p:`Read two numbers, pass them to a function that returns the quotient, then print the result.`,c:`function Average(x, y):
+    return x / y
+
+Input: x, y
+Output: "The result is:", Average(x, y)`},
+};
+function renderPseudo(){
+  const box=document.getElementById('pseudo');if(!box)return;
+  const e=PSEUDO[A().id];box.textContent='';if(!e)return;
+  box.appendChild(h('h4','',e.t));
+  box.appendChild(h('p','ps-p',e.p));
+  box.appendChild(h('pre','ps-code',e.c));
+  if(e.n)box.appendChild(h('p','ps-note',e.n));
+}
 function renderCode(){
   const box=$('#codein');box.textContent='';codeNodes=[];
   const lines=A().lines[S.lang];
@@ -2510,6 +2680,7 @@ function renderCode(){
     box.appendChild(d);codeNodes.push(d);
   });
   window.__curAlgo=A().id;
+  renderPseudo();
   if(window.__syncExplain)window.__syncExplain(A().id);
 }
 function markLine(){
@@ -2523,34 +2694,13 @@ function markLine(){
   const c=$('#code');
   if(first)c.scrollTop=Math.max(0,first.offsetTop-c.clientHeight/2+first.offsetHeight/2);
 }
-let traceKeys=[];
-function buildTraceHead(){
-  const keys=[];
-  pa.steps.forEach(function(s){Object.keys(s.v).forEach(function(k){if(keys.indexOf(k)<0)keys.push(k);});});
-  traceKeys=keys;
-  const tr=$('#traceHead');tr.textContent='';
-  tr.appendChild(h('th','','#'));
-  keys.forEach(function(k){tr.appendChild(h('th','',k));});
-}
-function renderTrace(){
-  const body=$('#traceBody');body.textContent='';
-  const from=Math.max(0,pa.idx-39);
-  for(let k=from;k<=pa.idx;k++){
-    const tr=h('tr',k===pa.idx?'cur':'');
-    tr.appendChild(h('td','',String(k+1)));
-    const v=pa.steps[k].v;
-    traceKeys.forEach(function(key){tr.appendChild(h('td','',v[key]===undefined?'-':String(v[key])));});
-    body.appendChild(tr);
-  }
-  const tc=$('#trace');tc.scrollTop=tc.scrollHeight;
-}
 function sync(){
   const t=total();
   const sc=$('#scrub');sc.max=Math.max(0,t-1);sc.value=S.g;
   $('#scrubOut').textContent=(S.g+1)+' / '+t;
   $('#btnBack').disabled=!canBack();
   $('#btnFwd').disabled=!canFwd();
-  markLine();renderTrace();
+  markLine();
   tr();
 }
 
@@ -2570,7 +2720,6 @@ function rebuildAll(){
   window.__curData={id:A().id,arr:arr.slice(),target:S.target,bad:bad};
   pa.load(A(),arr,S.target,bad);
   if(S.cmp)pb.load(B(),arr,S.target,bad);
-  buildTraceHead();
   S.g=0;
   sync();
 }
